@@ -1,0 +1,102 @@
+# Local upstream source checkouts and downloaded tools
+/source-build/
+/Flow/
+/ResInsight/
+/IntelMPI/
+/downloads/
+/packaging/tools/
+
+# Local build, caches, packages and staging
+/build/
+/build-*/
+/out/
+/dist/
+/tmp/
+/temp/
+/launcher/build/
+/build-logs/
+/.cache/
+/.venv/
+/venv/
+/vcpkg_installed/
+/CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+.ninja_log
+.ninja_deps
+
+# Downloaded benchmark inputs, generated simulation data and validation artifacts
+/input/
+/runs/
+/validation/official-reference/
+/validation/Portable Launch Test/
+/validation/Installed Test/
+/validation/SPE*.json
+/validation/*.log
+/DEV-STATUS.md
+/POC-Results.md
+/screenshots/
+*.DATA
+*.EGRID
+*.GRID
+*.INIT
+*.UNRST
+*.SMSPEC
+*.UNSMRY
+*.ESMRY
+*.RFT
+*.PRT
+*.DBG
+*.rsp
+# Small, authored textual regression decks may be intentionally tracked.
+!/tests/fixtures/**/*.DATA
+
+# Native build products and installers
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.res
+*.a
+*.so
+*.dylib
+*.dmp
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.msi
+*.msix
+*.nupkg
+*.log
+
+# Local editor and Python artifacts
+/.vs/
+/.vscode/
+/.idea/
+*.user
+*.suo
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local configuration and signing material
+/AGENTS.md
+/docs/ROADMAP.md
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key

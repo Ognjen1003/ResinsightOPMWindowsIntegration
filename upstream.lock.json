@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "baseline_status": "validated_combined_native_windows_source_build",
+  "resinsight": {
+    "repository": "https://github.com/OPM/ResInsight.git",
+    "tag": "v2026.11.1",
+    "commit": "e37a42ef63a281f6faeca81efee982f13b337e28",
+    "opm_common_commit": "13547103de76ee3e6e581f01b50c9af2bae820ab"
+  },
+  "windows_flow": {
+    "repository": "https://github.com/GitPaean/opm_flow_windows.git",
+    "tag": "master-2026-12-04",
+    "commit": "ac9af0970686d343f3fe3dc7e7b23ef5c4676278",
+    "reported_version": "2027.04-pre",
+    "modules": {
+      "opm-common": {
+        "repository": "https://github.com/GitPaean/opm-common.git",
+        "commit": "a9eda2fc3dd433fc64b22cfa7be1f684b185b84c",
+        "upstream_commit": "163adf86994515296206f5f25dc7b7b8501a8f29"
+      },
+      "opm-grid": {
+        "repository": "https://github.com/GitPaean/opm-grid.git",
+        "commit": "26aefd8a8cd8fdaca415fe6b29b740e47d1d7a17",
+        "upstream_commit": "1c4c3260b0c0819d023239d0b2d463fa266c1b86"
+      },
+      "opm-simulators": {
+        "repository": "https://github.com/GitPaean/opm-simulators.git",
+        "commit": "0798ee35af34778db370295f0ab7bddf7bcfb475",
+        "upstream_commit": "651aeaf33b44c8478c33b9f666d94aa65ead4af6"
+      },
+      "opm-upscaling": {
+        "repository": "https://github.com/GitPaean/opm-upscaling.git",
+        "commit": "511a903ee5fc903b75b49383016a08a2225ff389",
+        "upstream_commit": "0e56678331e6cbf3d325d97a80475519c847af78"
+      }
+    }
+  },
+  "dependency_sources": {
+    "dune-common": {
+      "repository": "https://gitlab.dune-project.org/core/dune-common.git",
+      "tag": "v2.10.0",
+      "commit": "fdca6064ba6d15e7acd810aaa53df3d4fbde866c"
+    },
+    "dune-geometry": {
+      "repository": "https://gitlab.dune-project.org/core/dune-geometry.git",
+      "tag": "v2.10.0",
+      "commit": "5673e95ac364ad3498aed9eaf65e0d224384d15a"
+    },
+    "dune-grid": {
+      "repository": "https://gitlab.dune-project.org/core/dune-grid.git",
+      "tag": "v2.10.0",
+      "commit": "954436b88247e904628ec4d7c8bb7b2eaac08900"
+    },
+    "dune-istl": {
+      "repository": "https://gitlab.dune-project.org/core/dune-istl.git",
+      "tag": "v2.10.0",
+      "commit": "a255da6e72f3d0f2ccafec48374cc83f3bc66b60"
+    },
+    "vcpkg": {
+      "repository": "https://github.com/microsoft/vcpkg.git",
+      "commit": "e456309491fd875487bf02b8a0dca76c1b1b00cc"
+    },
+    "trilinos": {
+      "repository": "https://github.com/trilinos/Trilinos.git",
+      "commit": "77c7ad90c149c1f98f29150fb6aa4634c0327d44"
+    }
+  },
+  "tested_runtime": {
+    "platform": "Windows x64",
+    "mpi": "Intel MPI 2021.20.0",
+    "libfabric": "2.7.10"
+  },
+  "benchmark_reference": {
+    "repository": "https://github.com/OPM/opm-tests.git",
+    "commit": "b92ccb0005c286112d981b13b9bba8ff099e792f"
+  },
+  "input_smoke_validation": {
+    "date": "2026-12-18",
+    "compiler": "MSVC 19.44.35209.0",
+    "qt": "6.8.3",
+    "standalone_input_test": "pass",
+    "opm_studio_default_deck_tokens_matched": 470,
+    "generated_model": "SPE1-style Black Oil METRIC, 10 x 10 x 3, 12 monthly report steps",
+    "native_flow_dry_run": "pass",
+    "input_widget_flow_dry_run": "pass",
+    "native_flow_simulation": "pass",
+    "mpi_processes": 1,
+    "openmp_threads": 2,
+    "report_steps_completed": 12,
+    "solver_timesteps": 15,
+    "errors": 0,
+    "warnings": 0,
+    "unified_resinsight_gui_tested": true
+  },
+  "resinsight_source_build_validation": {
+    "date": "2026-12-18",
+    "status": "pass",
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35209.0",
+    "cmake": "4.0.2",
+    "qt": "6.10.1",
+    "grpcio_tools": "1.81.2",
+    "qt_modules": ["qtbase", "qtsvg", "qtnetworkauth"],
+    "resinsight_vcpkg_commit": "df31882c439c38fc7c8b89d861457e8b8bf6fe67",
+    "vcpkg_registry_baseline": "84bab45d415d22042bd0b9081aea57f362da3f35",
+    "vcpkg_triplet": "x64-windows-release",
+    "grpc": true,
+    "openvds": "3.4.9",
+    "hdf5": false,
+    "standalone_input_qt_6_10_1": "pass",
+    "launcher_source_gui_verified": true
+  },
+  "gui_flow_validation": {
+    "date": "2026-12-18",
+    "status": "pass",
+    "model": "SPE1 GUI SMOKE",
+    "invalid_dimensions_rejected": true,
+    "flow_dry_run": "pass",
+    "flow_snapshot": "master-2026-12-04",
+    "flow_version": "2027.04-pre",
+    "wsl": false,
+    "mpi_processes": 1,
+    "openmp_threads": 2,
+    "report_steps_completed": 12,
+    "solver_timesteps": 16,
+    "simulation_seconds": 0.77,
+    "warnings": 0,
+    "errors": 0,
+    "grid_dimensions": [10, 10, 3],
+    "loaded_time_steps": 13,
+    "loaded_summary_cases": 1,
+    "loaded_3d_views": 1,
+    "porosity_cells": 300,
+    "porosity": 0.31,
+    "pressure_cells": 300,
+    "final_pressure_min_bar": 316.46142578125,
+    "final_pressure_max_bar": 433.5633850097656
+  },
+  "bundled_runtime_validation": {
+    "date": "2026-12-18",
+    "status": "pass",
+    "flow_snapshot": "master-2026-12-04",
+    "gui_source_built": true,
+    "flow_source_built": false,
+    "relative_solver_discovery": true,
+    "relative_mpi_discovery": true,
+    "gui_input_to_output": "pass",
+    "report_steps_completed": 12,
+    "warnings": 0,
+    "errors": 0
+  },
+  "flow_source_build_validation": {
+    "date": "2026-12-19",
+    "status": "pass",
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35209.0",
+    "flow_version": "2027.04-pre",
+    "targets": [
+      "flow",
+      "flow_comp"
+    ],
+    "vcpkg_triplet": "x64-windows Release-only",
+    "mpi": "Intel MPI 2021.20.0",
+    "openmp": "LLVM OpenMP",
+    "reference_snapshot": "master-2026-12-04",
+    "blackoil_regression": {
+      "model": "Authored SPE1-style Black Oil METRIC",
+      "report_steps": 12,
+      "grid_sha256_identical": true,
+      "restart_records": 13,
+      "summary_samples": 15,
+      "summary_vectors": 31,
+      "compared_values_per_configuration": 17565,
+      "max_absolute_difference": 0,
+      "outside_tolerance": 0,
+      "serial": {
+        "status": "pass",
+        "mpi_ranks": 1,
+        "openmp_threads": 2,
+        "solver_timesteps": 15,
+        "warnings": 0,
+        "errors": 0,
+        "simulation_seconds": 0.23
+      },
+      "parallel": {
+        "status": "pass",
+        "mpi_ranks": 2,
+        "openmp_threads": 1,
+        "solver_timesteps": 15,
+        "warnings": 0,
+        "errors": 0,
+        "simulation_seconds": 0.28
+      }
+    },
+    "path_and_include_validation": {
+      "serial_comparison": "pass",
+      "two_rank_mpi_comparison": "pass",
+      "max_absolute_difference": 0,
+      "input_and_output_paths_with_spaces": true,
+      "relative_include": true,
+      "missing_include_exit_code": 1
+    },
+    "compositional_smoke": {
+      "status": "pass",
+      "model": "1D_COMP",
+      "report_steps": 28,
+      "solver_timesteps": 30,
+      "warnings": 6,
+      "errors": 0,
+      "simulation_seconds": 0.93
+    }
+  },
+  "combined_source_build_validation": {
+    "date": "2026-12-19",
+    "status": "pass",
+    "gui_source_built": true,
+    "flow_source_built": true,
+    "relative_solver_discovery": true,
+    "relative_mpi_discovery": true,
+    "native_launcher_verified": true,
+    "gui_input_to_output": "pass",
+    "invalid_dimensions_rejected": true,
+    "flow_dry_run": "pass",
+    "wsl": false,
+    "mpi_ranks": 1,
+    "openmp_threads": 2,
+    "report_steps_completed": 12,
+    "solver_timesteps": 16,
+    "simulation_seconds": 0.29,
+    "warnings": 0,
+    "errors": 0,
+    "grid_dimensions": [
+      10,
+      10,
+      3
+    ],
+    "loaded_time_steps": 13,
+    "loaded_summary_cases": 1,
+    "loaded_3d_views": 1,
+    "porosity_cells": 300,
+    "porosity": 0.31,
+    "pressure_cells": 300,
+    "final_pressure_min_bar": 316.46142578125,
+    "final_pressure_max_bar": 433.5633850097656,
+    "project_reopened": true
+  },
+  "windows_bootstrap_validation": {
+    "date": "2026-12-19",
+    "entrypoint": "Bootstrap-Windows.ps1",
+    "inbox_powershell_5_1": "pass",
+    "fresh_checkout_prepare_only": "pass",
+    "repeat_prepare_only": "pass",
+    "downloaded_portable_git": "2.46.2",
+    "downloaded_portable_cmake": "4.0.2",
+    "downloaded_portable_powershell": "7.6.6",
+    "downloaded_qt": "6.10.1",
+    "aqtinstall": "3.3.0",
+    "python_virtual_environment": "pass",
+    "existing_visual_studio_version": "17.14",
+    "existing_python_version": "3.13.2",
+    "existing_ninja_version": "1.12.1",
+    "vs_build_tools_installer_signature": "valid",
+    "python_installer_signature": "valid",
+    "python_installer_sha256_verified": true,
+    "incremental_combined_build": "pass",
+    "grpcio_tools_before_configure": "pass",
+    "bundled_gui_smoke": "pass",
+    "clean_operating_system_cold_build": "not_run"
+  },
+  "deck_roundtrip_validation": {
+    "date": "2026-12-20",
+    "status": "pass",
+    "opm_common_commit": "13547103de76ee3e6e581f01b50c9af2bae820ab",
+    "dump_significant_digits": 17,
+    "incremental_gui_build": "pass",
+    "parser_tests": "2 passed",
+    "external_deck_parser_roundtrip": {
+      "status": "pass",
+      "values_compared": 17565,
+      "max_absolute_difference": 0,
+      "outside_tolerance": 0
+    },
+    "gui_input_to_output": {
+      "status": "pass",
+      "roundtrip_compared_values": 17596,
+      "max_absolute_difference": 0,
+      "outside_tolerance": 0,
+      "project_reopened": true,
+      "final_pressure_min_bar": 316.4615173339844,
+      "final_pressure_max_bar": 433.563720703125
+    },
+    "external_result_import_and_reopen": "pass_console_api",
+    "external_gui_menu_test": "automation_timed_out_in_working_directory_dialog",
+    "large_input_validation": {
+      "parser_and_copy": "pass",
+      "largest_input_bytes": 1155003365,
+      "largest_grid_cells": 5000000,
+      "active_cells": 1000000,
+      "explicit_numeric_values": 55000000,
+      "malformed_large_input_rejected": true,
+      "norne_include_files_written": 58,
+      "copy_dry_runs": "pass",
+      "full_large_simulations": "not_run"
+    }
+  },
+  "source_build_validated": true
+}

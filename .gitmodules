@@ -1,0 +1,3 @@
+[submodule "ResInsight"]
+	path = resinsight-source
+	url = https://github.com/OPM/ResInsight.git

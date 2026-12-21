@@ -1,0 +1,178 @@
+-- ===========================================================================
+-- OPM Studio template: black-oil, 3-phase (OIL/GAS/WATER + DISGAS), METRIC
+-- Defaults = SPE1 CASE1 (Odeh 1981) converted to METRIC units.
+-- Native Input template; placeholders are fields from BlackOil.form.json
+-- ===========================================================================
+RUNSPEC
+TITLE
+ {{TITLE}}
+
+DIMENS
+ {{NX}} {{NY}} {{NZ}} /
+
+EQLDIMS
+/
+TABDIMS
+-- NTSFUN NTPVT NSSFUN NPPVT NTFIP NRPVT
+ 1 1 100 100 1 100 /
+
+OIL
+GAS
+WATER
+DISGAS
+
+METRIC
+
+START
+ {{START_DAY}} {{START_MONTH}} {{START_YEAR}} /
+
+WELLDIMS
+ {{WELLS#rows}} {{NZ}} {{WELLS#rows}} {{WELLS#rows}} /
+
+UNIFIN
+UNIFOUT
+
+-- ===========================================================================
+GRID
+INIT
+
+{{#if GRID_TYPE == block}}
+DX
+ {{DX}} /
+DY
+ {{DY}} /
+DZ
+ {{DZ}} /
+TOPS
+ {{TOPS}} /
+{{else}}
+-- corner-point geometry (SPECGRID/COORD/ZCORN[/ACTNUM]) from the uploaded file
+INCLUDE
+ '{{GRID_FILE}}' /
+{{/if}}
+
+PORO
+ {{PORO}} /
+PERMX
+ {{PERMX}} /
+PERMY
+ {{PERMY}} /
+PERMZ
+ {{PERMZ}} /
+
+-- ===========================================================================
+PROPS
+
+PVTW
+ {{PVTW}} /
+
+ROCK
+ {{ROCK}} /
+
+DENSITY
+ {{DENSITY}} /
+
+SWOF
+{{SWOF}}
+/
+
+SGOF
+{{SGOF}}
+/
+
+PVDG
+{{PVDG}}
+/
+
+PVTO
+{{PVTO}}
+/
+
+-- ===========================================================================
+SOLUTION
+
+EQUIL
+ {{DATUM_DEPTH}} {{DATUM_PRESS}} {{WOC}} {{PCOW_WOC}} {{GOC}} {{PCOG_GOC}} 1 0 0 /
+
+RSVD
+{{RSVD}}
+/
+
+-- ===========================================================================
+SUMMARY
+-- empty well list = all wells
+FPR
+FOPR
+FOPT
+FGPR
+FGPT
+FWPR
+FWPT
+FGIR
+FGIT
+FWIR
+FWIT
+FGOR
+FWCT
+WBHP
+/
+WOPR
+/
+WGPR
+/
+WWPR
+/
+WGIR
+/
+WWIR
+/
+WGOR
+/
+WWCT
+/
+
+-- ===========================================================================
+SCHEDULE
+
+RPTSCHED
+ 'PRES' 'SGAS' 'RS' 'WELLS' /
+
+RPTRST
+ 'BASIC=2' /
+
+{{#if DRSDT0}}
+-- DRSDT 0: free gas cannot re-dissolve into oil (SPE1 CASE1)
+DRSDT
+ 0 /
+{{/if}}
+
+WELSPECS
+{{WELLS}}
+/
+
+COMPDAT
+{{COMPDAT}}
+/
+
+{{#if PRODUCERS}}
+WCONPROD
+{{PRODUCERS}}
+/
+{{/if}}
+
+{{#if INJECTORS}}
+WCONINJE
+{{INJECTORS}}
+/
+{{/if}}
+
+{{#if TIME_MODE == dates}}
+DATES
+{{DATES}}
+/
+{{else}}
+TSTEP
+ {{TSTEP}} /
+{{/if}}
+
+END

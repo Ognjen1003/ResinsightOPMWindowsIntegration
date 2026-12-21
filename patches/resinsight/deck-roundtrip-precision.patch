@@ -1,0 +1,48 @@
+diff --git a/opm/input/eclipse/Deck/FileDeck.cpp b/opm/input/eclipse/Deck/FileDeck.cpp
+index 6b60ad5..37cd865 100644
+--- a/opm/input/eclipse/Deck/FileDeck.cpp
++++ b/opm/input/eclipse/Deck/FileDeck.cpp
+@@ -34,6 +34,7 @@
+ #include <filesystem>
+ #include <fstream>
+ #include <iostream>
++#include <limits>
+ #include <optional>
+ #include <stdexcept>
+ #include <string>
+@@ -426,7 +427,7 @@ const std::unordered_set<std::string>& FileDeck::rst_keep_in_solution()
+ 
+ void FileDeck::dump(std::ostream& os) const
+ {
+-    DeckOutput out(os, 10);
++    DeckOutput out(os, std::numeric_limits<double>::max_digits10);
+     for (const auto& block : this->blocks) {
+         block.dump(out);
+     }
+@@ -448,7 +449,7 @@ FileDeck::dump_block(const FileDeck::Block& block,
+     if (auto old_stream = context.get_stream(deck_name);
+         old_stream != nullptr)
+     {
+-        DeckOutput out(*old_stream, 10);
++        DeckOutput out(*old_stream, std::numeric_limits<double>::max_digits10);
+         block.dump(out);
+         return "";
+     }
+@@ -467,7 +468,7 @@ FileDeck::dump_block(const FileDeck::Block& block,
+     output_file = fs::canonical(output_file);
+ 
+     auto& stream = context.open_file(deck_name, output_file);
+-    DeckOutput out(stream, 10);
++    DeckOutput out(stream, std::numeric_limits<double>::max_digits10);
+     block.dump(out);
+ 
+     return output_file.generic_string();
+@@ -559,7 +560,7 @@ void FileDeck::dump_shared(std::ostream& stream,
+             (this->modified_files.count(block.fname) > 0) ||
+             this->deck_tree.has_include(block.fname))
+         {
+-            DeckOutput out(stream, 10);
++            DeckOutput out(stream, std::numeric_limits<double>::max_digits10);
+             block.dump( out );
+         }
+         else {

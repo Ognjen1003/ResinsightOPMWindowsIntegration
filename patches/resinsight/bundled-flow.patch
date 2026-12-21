@@ -1,0 +1,100 @@
+diff --git a/ApplicationLibCode/Application/RiaPreferencesOpm.cpp b/ApplicationLibCode/Application/RiaPreferencesOpm.cpp
+index d4a2b5a..22d010a 100644
+--- a/ApplicationLibCode/Application/RiaPreferencesOpm.cpp
++++ b/ApplicationLibCode/Application/RiaPreferencesOpm.cpp
+@@ -28,6 +28,49 @@
+ #include "cafPdmUiComboBoxEditor.h"
+ #include "cafPdmUiFilePathEditor.h"
+ 
++#include <QCoreApplication>
++#include <QDir>
++#include <QFileInfo>
++
++namespace
++{
++QString bundledFlowCommand()
++{
++    const QString path = QDir( QCoreApplication::applicationDirPath() ).filePath( "opm-flow/bin/flow.exe" );
++    return QFileInfo::exists( path ) ? path : QString();
++}
++
++QString bundledMpiRoot()
++{
++    const QString path = QDir( QCoreApplication::applicationDirPath() ).filePath( "opm-flow/IntelMPI/Library" );
++    return QFileInfo::exists( QDir( path ).filePath( "bin/impi.dll" ) ) ? path : QString();
++}
++
++QString defaultMpiCommand()
++{
++    const QString root = bundledMpiRoot();
++    const QString path = QDir( root ).filePath( "bin/mpiexec.exe" );
++    return !root.isEmpty() && QFileInfo::exists( path ) ? path : QString( "/usr/bin/mpirun" );
++}
++
++void configureBundledMpiRuntime()
++{
++#ifdef Q_OS_WIN
++    const QString root = bundledMpiRoot();
++    if ( root.isEmpty() ) return;
++
++    const QString mpiBin = QDir::toNativeSeparators( QDir( root ).filePath( "bin" ) );
++    QStringList paths = QString::fromLocal8Bit( qgetenv( "PATH" ) ).split( QDir::listSeparator(), Qt::SkipEmptyParts );
++    if ( !paths.contains( mpiBin, Qt::CaseInsensitive ) )
++    {
++        paths.prepend( mpiBin );
++        qputenv( "PATH", paths.join( QDir::listSeparator() ).toLocal8Bit() );
++    }
++    qputenv( "I_MPI_ROOT", QDir::toNativeSeparators( root ).toLocal8Bit() );
++#endif
++}
++}
++
+ CAF_PDM_SOURCE_INIT( RiaPreferencesOpm, "RiaPreferencesOpm" );
+ 
+ //--------------------------------------------------------------------------------------------------
+@@ -35,13 +78,14 @@ CAF_PDM_SOURCE_INIT( RiaPreferencesOpm, "RiaPreferencesOpm" );
+ //--------------------------------------------------------------------------------------------------
+ RiaPreferencesOpm::RiaPreferencesOpm()
+ {
+-    CAF_PDM_InitFieldNoDefault( &m_opmFlowCommand, "opmFlowCommand", "Path to OPM Flow executable" );
++    configureBundledMpiRuntime();
++    CAF_PDM_InitField( &m_opmFlowCommand, "opmFlowCommand", bundledFlowCommand(), "Path to OPM Flow executable" );
+     m_opmFlowCommand.uiCapability()->setUiEditorTypeName( caf::PdmUiFilePathEditor::uiEditorTypeName() );
+ 
+     CAF_PDM_InitField( &m_useWsl, "useWsl", false, "Use WSL to run OPM Flow" );
+     CAF_PDM_InitField( &m_useMpi, "useMpi", false, "Enable MPI" );
+ 
+-    CAF_PDM_InitField( &m_mpirunCommand, "mpirunCommand", QString( "/usr/bin/mpirun" ), "Path to mpirun or mpiexec executable" );
++    CAF_PDM_InitField( &m_mpirunCommand, "mpirunCommand", defaultMpiCommand(), "Path to mpirun or mpiexec executable" );
+     m_mpirunCommand.uiCapability()->setUiEditorTypeName( caf::PdmUiFilePathEditor::uiEditorTypeName() );
+ 
+     CAF_PDM_InitFieldNoDefault( &m_wslDistribution, "wslDistribution", "WSL Distribution to use:" );
+@@ -116,7 +160,8 @@ QList<caf::PdmOptionItemInfo> RiaPreferencesOpm::calculateValueOptions( const ca
+ //--------------------------------------------------------------------------------------------------
+ QString RiaPreferencesOpm::opmFlowCommand() const
+ {
+-    return m_opmFlowCommand;
++    const QString command = m_opmFlowCommand();
++    return command.isEmpty() && !useWsl() ? bundledFlowCommand() : command;
+ }
+ 
+ //--------------------------------------------------------------------------------------------------
+@@ -124,7 +169,8 @@ QString RiaPreferencesOpm::opmFlowCommand() const
+ //--------------------------------------------------------------------------------------------------
+ QString RiaPreferencesOpm::mpirunCommand() const
+ {
+-    return m_mpirunCommand;
++    const QString command = m_mpirunCommand();
++    return command.isEmpty() || ( command == "/usr/bin/mpirun" && !useWsl() ) ? defaultMpiCommand() : command;
+ }
+ 
+ //--------------------------------------------------------------------------------------------------
+@@ -158,7 +204,7 @@ RiaWslTools::WslOptions RiaPreferencesOpm::wslOptions() const
+ //--------------------------------------------------------------------------------------------------
+ bool RiaPreferencesOpm::validateFlowSettings() const
+ {
+-    return m_opmFlowCommand().size() > 0;
++    return !opmFlowCommand().isEmpty();
+ }
+ 
+ //--------------------------------------------------------------------------------------------------

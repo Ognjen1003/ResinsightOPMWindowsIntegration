@@ -1,0 +1,6 @@
+* text=auto
+*.cmd text eol=crlf
+*.ico binary
+*.DATA text eol=lf
+*.patch text eol=lf -whitespace
+*.data.in text eol=lf

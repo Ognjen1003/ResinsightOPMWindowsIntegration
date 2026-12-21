@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/opm-input">
+        <file alias="BlackOil.form.json">templates/BlackOil.form.json</file>
+        <file alias="BlackOil.data.in">templates/BlackOil.data.in</file>
+    </qresource>
+</RCC>

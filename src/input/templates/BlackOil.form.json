@@ -1,0 +1,1352 @@
+{
+ "title": "Black-oil, 3-phase (SPE1-type, METRIC)",
+ "description": "Three-phase black-oil model (OIL/GAS/WATER + DISGAS) in METRIC units. Defaults = SPE1 CASE1 (Odeh 1981).",
+ "units": "METRIC",
+ "sections": [
+  {
+   "key": "runspec",
+   "label": "1. Runspec"
+  },
+  {
+   "key": "grid",
+   "label": "2. Grid"
+  },
+  {
+   "key": "petro",
+   "label": "3. Petrophysics"
+  },
+  {
+   "key": "pvt",
+   "label": "4. PVT"
+  },
+  {
+   "key": "sat",
+   "label": "5. Saturation functions"
+  },
+  {
+   "key": "solution",
+   "label": "6. Equilibration"
+  },
+  {
+   "key": "wells",
+   "label": "7. Wells"
+  },
+  {
+   "key": "schedule",
+   "label": "8. Schedule"
+  }
+ ],
+ "fields": [
+  {
+   "key": "TITLE",
+   "label": "Case title",
+   "type": "text",
+   "section": "runspec",
+   "default": "SPE1 CASE1 METRIC"
+  },
+  {
+   "key": "NX",
+   "label": "NX",
+   "type": "int",
+   "section": "runspec",
+   "default": 10,
+   "min": 1,
+   "max": 1000
+  },
+  {
+   "key": "NY",
+   "label": "NY",
+   "type": "int",
+   "section": "runspec",
+   "default": 10,
+   "min": 1,
+   "max": 1000
+  },
+  {
+   "key": "NZ",
+   "label": "NZ",
+   "type": "int",
+   "section": "runspec",
+   "default": 3,
+   "min": 1,
+   "max": 500
+  },
+  {
+   "key": "START_DAY",
+   "label": "Start — day",
+   "type": "int",
+   "section": "runspec",
+   "default": 1,
+   "min": 1,
+   "max": 31
+  },
+  {
+   "key": "START_MONTH",
+   "label": "Start — month",
+   "type": "enum",
+   "quote": true,
+   "options": [
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC"
+   ],
+   "section": "runspec",
+   "default": "JAN"
+  },
+  {
+   "key": "START_YEAR",
+   "label": "Start — year",
+   "type": "int",
+   "section": "runspec",
+   "default": 2015,
+   "min": 1900,
+   "max": 2200
+  },
+  {
+   "key": "GRID_TYPE",
+   "label": "Grid type",
+   "type": "enum",
+   "section": "grid",
+   "default": "block",
+   "options": [
+    {
+     "value": "block",
+     "label": "Block-centered (DX/DY/DZ/TOPS)"
+    },
+    {
+     "value": "corner",
+     "label": "Corner-point (upload SPECGRID/COORD/ZCORN)"
+    }
+   ]
+  },
+  {
+   "key": "DX",
+   "label": "DX (m)",
+   "type": "number_list",
+   "section": "grid",
+   "show_if": "GRID_TYPE == block",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "300*304.8",
+   "help": "NX·NY·NZ values, N*V repeat syntax",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "DY",
+   "label": "DY (m)",
+   "type": "number_list",
+   "section": "grid",
+   "show_if": "GRID_TYPE == block",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "300*304.8",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "DZ",
+   "label": "DZ (m)",
+   "type": "number_list",
+   "section": "grid",
+   "show_if": "GRID_TYPE == block",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "100*6.096 100*9.144 100*15.24",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "TOPS",
+   "label": "TOPS (m)",
+   "type": "number_list",
+   "section": "grid",
+   "show_if": "GRID_TYPE == block",
+   "count": [
+    "NX*NY",
+    "NX*NY*NZ"
+   ],
+   "default": "100*2537.46",
+   "help": "Top layer only (NX·NY) or all cells",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "GRID_FILE",
+   "label": "Grid include (.GRDECL/.INC)",
+   "type": "file",
+   "filename": "GRID.INC",
+   "section": "grid",
+   "show_if": "GRID_TYPE == corner",
+   "required_if": "GRID_TYPE == corner",
+   "help": "Must contain SPECGRID, COORD, ZCORN (and optionally ACTNUM)"
+  },
+  {
+   "key": "PORO",
+   "label": "Porosity (–)",
+   "type": "number_list",
+   "section": "petro",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "300*0.3",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "PERMX",
+   "label": "PERMX (mD)",
+   "type": "number_list",
+   "section": "petro",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "100*500 100*50 100*200",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "PERMY",
+   "label": "PERMY (mD)",
+   "type": "number_list",
+   "section": "petro",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "100*500 100*50 100*200",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "PERMZ",
+   "label": "PERMZ (mD)",
+   "type": "number_list",
+   "section": "petro",
+   "count": [
+    "NX*NY*NZ"
+   ],
+   "default": "100*500 100*50 100*200",
+   "homogeneous_helper": true
+  },
+  {
+   "key": "PVTW",
+   "label": "PVTW: Pref (bar), Bw, Cw (1/bar), μw (cP), Cvw",
+   "type": "number_list",
+   "section": "pvt",
+   "count": [
+    "5"
+   ],
+   "default": "277.0 1.038 4.67E-5 0.318 0.0"
+  },
+  {
+   "key": "ROCK",
+   "label": "ROCK: Pref (bar), Cr (1/bar)",
+   "type": "number_list",
+   "section": "pvt",
+   "count": [
+    "2"
+   ],
+   "default": "1.01325 4.35113213e-5"
+  },
+  {
+   "key": "DENSITY",
+   "label": "DENSITY: ρo, ρw, ρg (kg/m³, surface)",
+   "type": "number_list",
+   "section": "pvt",
+   "count": [
+    "3"
+   ],
+   "default": "859.5 1033.0 0.854"
+  },
+  {
+   "key": "PVTO",
+   "label": "PVTO — live oil",
+   "type": "table",
+   "section": "pvt",
+   "record_by": "rs",
+   "increasing": [
+    "rs"
+   ],
+   "min_rows": 2,
+   "max_rows": 100,
+   "help": "Empty Rs = continuation (undersaturated branch) of the previous Rs. The last Rs must have an undersaturated branch.",
+   "columns": [
+    {
+     "key": "rs",
+     "label": "Rs (sm³/sm³)",
+     "type": "number",
+     "min": 0
+    },
+    {
+     "key": "p",
+     "label": "P (bar)",
+     "type": "number",
+     "min": 0
+    },
+    {
+     "key": "bo",
+     "label": "Bo (rm³/sm³)",
+     "type": "number",
+     "min": 0
+    },
+    {
+     "key": "mu",
+     "label": "μo (cP)",
+     "type": "number",
+     "min": 0
+    }
+   ],
+   "default": [
+    [
+     0.18,
+     1.01,
+     1.062,
+     1.04
+    ],
+    [
+     16.12,
+     18.25,
+     1.15,
+     0.975
+    ],
+    [
+     32.06,
+     35.49,
+     1.207,
+     0.91
+    ],
+    [
+     66.07,
+     69.96,
+     1.295,
+     0.83
+    ],
+    [
+     113.27,
+     138.91,
+     1.435,
+     0.695
+    ],
+    [
+     138.02,
+     173.38,
+     1.5,
+     0.641
+    ],
+    [
+     165.63,
+     207.86,
+     1.565,
+     0.594
+    ],
+    [
+     226.18,
+     276.8,
+     1.695,
+     0.51
+    ],
+    [
+     "",
+     621.54,
+     1.579,
+     0.74
+    ],
+    [
+     288.16,
+     345.75,
+     1.827,
+     0.449
+    ],
+    [
+     "",
+     621.54,
+     1.737,
+     0.631
+    ]
+   ],
+   "chart": {
+    "x": "p",
+    "y": [
+     "bo",
+     "mu"
+    ],
+    "y2": [
+     "rs"
+    ]
+   },
+   "row_suffix": "/"
+  },
+  {
+   "key": "PVDG",
+   "label": "PVDG — dry gas",
+   "type": "table",
+   "section": "pvt",
+   "increasing": [
+    "p"
+   ],
+   "min_rows": 2,
+   "max_rows": 100,
+   "columns": [
+    {
+     "key": "p",
+     "label": "P (bar)",
+     "type": "number",
+     "min": 0
+    },
+    {
+     "key": "bg",
+     "label": "Bg (rm³/sm³)",
+     "type": "number",
+     "min": 0
+    },
+    {
+     "key": "mug",
+     "label": "μg (cP)",
+     "type": "number",
+     "min": 0
+    }
+   ],
+   "default": [
+    [
+     1.01325,
+     0.93583,
+     0.008
+    ],
+    [
+     18.25,
+     0.067902,
+     0.0096
+    ],
+    [
+     35.49,
+     0.035229,
+     0.0112
+    ],
+    [
+     69.96,
+     0.017951,
+     0.014
+    ],
+    [
+     138.91,
+     0.009063,
+     0.0189
+    ],
+    [
+     173.38,
+     0.007266,
+     0.0208
+    ],
+    [
+     207.86,
+     0.006064,
+     0.0228
+    ],
+    [
+     276.8,
+     0.004554,
+     0.0268
+    ],
+    [
+     345.75,
+     0.003644,
+     0.0309
+    ],
+    [
+     621.54,
+     0.002167,
+     0.047
+    ]
+   ],
+   "chart": {
+    "x": "p",
+    "y": [
+     "mug"
+    ],
+    "y2": [
+     "bg"
+    ]
+   }
+  },
+  {
+   "key": "SWOF",
+   "label": "SWOF — water/oil",
+   "type": "table",
+   "section": "sat",
+   "increasing": [
+    "sw"
+   ],
+   "min_rows": 2,
+   "max_rows": 100,
+   "columns": [
+    {
+     "key": "sw",
+     "label": "Sw",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "krw",
+     "label": "krw",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "krow",
+     "label": "krow",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "pcow",
+     "label": "Pcow (bar)",
+     "type": "number"
+    }
+   ],
+   "default": [
+    [
+     0.12,
+     0,
+     1,
+     0
+    ],
+    [
+     0.18,
+     "4.64876033057851E-008",
+     1,
+     0
+    ],
+    [
+     0.24,
+     "0.000000186",
+     0.997,
+     0
+    ],
+    [
+     0.3,
+     "4.18388429752066E-007",
+     0.98,
+     0
+    ],
+    [
+     0.36,
+     "7.43801652892562E-007",
+     0.7,
+     0
+    ],
+    [
+     0.42,
+     "1.16219008264463E-006",
+     0.35,
+     0
+    ],
+    [
+     0.48,
+     "1.67355371900826E-006",
+     0.2,
+     0
+    ],
+    [
+     0.54,
+     "2.27789256198347E-006",
+     0.09,
+     0
+    ],
+    [
+     0.6,
+     "2.97520661157025E-006",
+     0.021,
+     0
+    ],
+    [
+     0.66,
+     "3.7654958677686E-006",
+     0.01,
+     0
+    ],
+    [
+     0.72,
+     "4.64876033057851E-006",
+     0.001,
+     0
+    ],
+    [
+     0.78,
+     "0.000005625",
+     0.0001,
+     0
+    ],
+    [
+     0.84,
+     "6.69421487603306E-006",
+     0,
+     0
+    ],
+    [
+     0.91,
+     "8.05914256198347E-006",
+     0,
+     0
+    ],
+    [
+     1,
+     "0.00001",
+     0,
+     0
+    ]
+   ],
+   "chart": {
+    "x": "sw",
+    "y": [
+     "krw",
+     "krow"
+    ]
+   }
+  },
+  {
+   "key": "SGOF",
+   "label": "SGOF — gas/oil",
+   "type": "table",
+   "section": "sat",
+   "increasing": [
+    "sg"
+   ],
+   "min_rows": 2,
+   "max_rows": 100,
+   "columns": [
+    {
+     "key": "sg",
+     "label": "Sg",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "krg",
+     "label": "krg",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "krog",
+     "label": "krog",
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    {
+     "key": "pcog",
+     "label": "Pcog (bar)",
+     "type": "number"
+    }
+   ],
+   "default": [
+    [
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0.001,
+     0,
+     1,
+     0
+    ],
+    [
+     0.02,
+     0,
+     0.997,
+     0
+    ],
+    [
+     0.05,
+     0.005,
+     0.98,
+     0
+    ],
+    [
+     0.12,
+     0.025,
+     0.7,
+     0
+    ],
+    [
+     0.2,
+     0.075,
+     0.35,
+     0
+    ],
+    [
+     0.25,
+     0.125,
+     0.2,
+     0
+    ],
+    [
+     0.3,
+     0.19,
+     0.09,
+     0
+    ],
+    [
+     0.4,
+     0.41,
+     0.021,
+     0
+    ],
+    [
+     0.45,
+     0.6,
+     0.01,
+     0
+    ],
+    [
+     0.5,
+     0.72,
+     0.001,
+     0
+    ],
+    [
+     0.6,
+     0.87,
+     0.0001,
+     0
+    ],
+    [
+     0.7,
+     0.94,
+     0,
+     0
+    ],
+    [
+     0.85,
+     0.98,
+     0,
+     0
+    ],
+    [
+     0.88,
+     0.984,
+     0,
+     0
+    ]
+   ],
+   "chart": {
+    "x": "sg",
+    "y": [
+     "krg",
+     "krog"
+    ]
+   }
+  },
+  {
+   "key": "DATUM_DEPTH",
+   "label": "Datum depth (m)",
+   "type": "number",
+   "section": "solution",
+   "default": 2560.32
+  },
+  {
+   "key": "DATUM_PRESS",
+   "label": "Pressure at datum (bar)",
+   "type": "number",
+   "section": "solution",
+   "default": 330.9484,
+   "min": 0
+  },
+  {
+   "key": "WOC",
+   "label": "WOC depth (m)",
+   "type": "number",
+   "section": "solution",
+   "default": 2575.56
+  },
+  {
+   "key": "PCOW_WOC",
+   "label": "Pcow at WOC (bar)",
+   "type": "number",
+   "section": "solution",
+   "default": 0
+  },
+  {
+   "key": "GOC",
+   "label": "GOC depth (m)",
+   "type": "number",
+   "section": "solution",
+   "default": 2529.84
+  },
+  {
+   "key": "PCOG_GOC",
+   "label": "Pcog at GOC (bar)",
+   "type": "number",
+   "section": "solution",
+   "default": 0
+  },
+  {
+   "key": "RSVD",
+   "label": "RSVD — Rs vs depth",
+   "type": "table",
+   "section": "solution",
+   "increasing": [
+    "depth"
+   ],
+   "min_rows": 1,
+   "max_rows": 100,
+   "columns": [
+    {
+     "key": "depth",
+     "label": "Depth (m)",
+     "type": "number"
+    },
+    {
+     "key": "rs",
+     "label": "Rs (sm³/sm³)",
+     "type": "number",
+     "min": 0
+    }
+   ],
+   "default": [
+    [
+     2529.84,
+     226.18
+    ],
+    [
+     2575.56,
+     226.18
+    ]
+   ]
+  },
+  {
+   "key": "DRSDT0",
+   "label": "DRSDT 0 — no re-dissolution of free gas (SPE1 CASE1)",
+   "type": "bool",
+   "section": "schedule",
+   "default": true
+  },
+  {
+   "key": "WELLS",
+   "label": "Wells (WELSPECS)",
+   "type": "table",
+   "section": "wells",
+   "min_rows": 1,
+   "max_rows": 200,
+   "unique": [
+    "name"
+   ],
+   "row_suffix": "/",
+   "columns": [
+    {
+     "key": "name",
+     "label": "Name",
+     "type": "text"
+    },
+    {
+     "key": "group",
+     "label": "Group",
+     "type": "text",
+     "default": "G1"
+    },
+    {
+     "key": "i",
+     "label": "I",
+     "type": "int",
+     "min": 1
+    },
+    {
+     "key": "j",
+     "label": "J",
+     "type": "int",
+     "min": 1
+    },
+    {
+     "key": "ref_depth",
+     "label": "BHP ref. depth (m)",
+     "type": "number",
+     "optional": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "type": "enum",
+     "options": [
+      "OIL",
+      "GAS",
+      "WATER",
+      "LIQ"
+     ]
+    }
+   ],
+   "default": [
+    [
+     "PROD",
+     "G1",
+     10,
+     10,
+     2560.32,
+     "OIL"
+    ],
+    [
+     "INJ",
+     "G1",
+     1,
+     1,
+     2540.508,
+     "GAS"
+    ]
+   ]
+  },
+  {
+   "key": "COMPDAT",
+   "label": "Completions (COMPDAT)",
+   "type": "table",
+   "section": "wells",
+   "min_rows": 1,
+   "max_rows": 2000,
+   "row_suffix": "/",
+   "references": [
+    {
+     "column": "well",
+     "table": "WELLS",
+     "table_column": "name"
+    }
+   ],
+   "row_template": "{well} {i} {j} {k1} {k2} {status} 1* 1* {diam}",
+   "help": "Empty I/J = well-head location from WELSPECS",
+   "columns": [
+    {
+     "key": "well",
+     "label": "Well",
+     "type": "text"
+    },
+    {
+     "key": "i",
+     "label": "I",
+     "type": "int",
+     "optional": true,
+     "min": 1
+    },
+    {
+     "key": "j",
+     "label": "J",
+     "type": "int",
+     "optional": true,
+     "min": 1
+    },
+    {
+     "key": "k1",
+     "label": "K1",
+     "type": "int",
+     "min": 1
+    },
+    {
+     "key": "k2",
+     "label": "K2",
+     "type": "int",
+     "min": 1
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "enum",
+     "options": [
+      "OPEN",
+      "SHUT"
+     ],
+     "default": "OPEN"
+    },
+    {
+     "key": "diam",
+     "label": "Diameter (m)",
+     "type": "number",
+     "min": 0,
+     "default": 0.1524
+    }
+   ],
+   "default": [
+    [
+     "PROD",
+     "",
+     "",
+     3,
+     3,
+     "OPEN",
+     0.1524
+    ],
+    [
+     "INJ",
+     "",
+     "",
+     1,
+     1,
+     "OPEN",
+     0.1524
+    ]
+   ]
+  },
+  {
+   "key": "PRODUCERS",
+   "label": "Producers (WCONPROD)",
+   "type": "table",
+   "section": "wells",
+   "max_rows": 200,
+   "row_suffix": "/",
+   "references": [
+    {
+     "column": "well",
+     "table": "WELLS",
+     "table_column": "name"
+    }
+   ],
+   "unique": [
+    "well"
+   ],
+   "row_template": "{well} {status} {mode} {orat} {wrat} {grat} {lrat} {resv} {bhp}",
+   "mode_requires": {
+    "column": "mode",
+    "map": {
+     "ORAT": "orat",
+     "WRAT": "wrat",
+     "GRAT": "grat",
+     "LRAT": "lrat",
+     "RESV": "resv",
+     "BHP": "bhp"
+    }
+   },
+   "help": "Fill the column that matches the control mode; the others are limits (empty = no limit).",
+   "columns": [
+    {
+     "key": "well",
+     "label": "Well",
+     "type": "text"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "enum",
+     "options": [
+      "OPEN",
+      "SHUT",
+      "STOP"
+     ],
+     "default": "OPEN"
+    },
+    {
+     "key": "mode",
+     "label": "Control",
+     "type": "enum",
+     "options": [
+      "ORAT",
+      "WRAT",
+      "GRAT",
+      "LRAT",
+      "RESV",
+      "BHP"
+     ]
+    },
+    {
+     "key": "orat",
+     "label": "ORAT (sm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "wrat",
+     "label": "WRAT (sm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "grat",
+     "label": "GRAT (sm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "lrat",
+     "label": "LRAT (sm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "resv",
+     "label": "RESV (rm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "bhp",
+     "label": "BHP min (bar)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    }
+   ],
+   "default": [
+    [
+     "PROD",
+     "OPEN",
+     "ORAT",
+     3179.7459,
+     "",
+     "",
+     "",
+     "",
+     68.9476
+    ]
+   ]
+  },
+  {
+   "key": "INJECTORS",
+   "label": "Injectors (WCONINJE)",
+   "type": "table",
+   "section": "wells",
+   "max_rows": 200,
+   "row_suffix": "/",
+   "references": [
+    {
+     "column": "well",
+     "table": "WELLS",
+     "table_column": "name"
+    }
+   ],
+   "unique": [
+    "well"
+   ],
+   "row_template": "{well} {fluid} {status} {mode} {rate} {resv} {bhp}",
+   "mode_requires": {
+    "column": "mode",
+    "map": {
+     "RATE": "rate",
+     "RESV": "resv",
+     "BHP": "bhp"
+    }
+   },
+   "columns": [
+    {
+     "key": "well",
+     "label": "Well",
+     "type": "text"
+    },
+    {
+     "key": "fluid",
+     "label": "Fluid",
+     "type": "enum",
+     "options": [
+      "GAS",
+      "WATER"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "enum",
+     "options": [
+      "OPEN",
+      "SHUT",
+      "STOP"
+     ],
+     "default": "OPEN"
+    },
+    {
+     "key": "mode",
+     "label": "Control",
+     "type": "enum",
+     "options": [
+      "RATE",
+      "RESV",
+      "BHP"
+     ]
+    },
+    {
+     "key": "rate",
+     "label": "Rate (sm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "resv",
+     "label": "RESV (rm³/d)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    },
+    {
+     "key": "bhp",
+     "label": "BHP max (bar)",
+     "type": "number",
+     "optional": true,
+     "min": 0
+    }
+   ],
+   "default": [
+    [
+     "INJ",
+     "GAS",
+     "OPEN",
+     "RATE",
+     2831684.6592,
+     "",
+     621.4934
+    ]
+   ]
+  },
+  {
+   "key": "TIME_MODE",
+   "label": "Report steps",
+   "type": "enum",
+   "section": "schedule",
+   "default": "dates",
+   "options": [
+    {
+     "value": "dates",
+     "label": "Calendar dates (DATES)"
+    },
+    {
+     "value": "tstep",
+     "label": "Steps in days (TSTEP)"
+    }
+   ]
+  },
+  {
+   "key": "DATES",
+   "label": "Report dates (DATES)",
+   "type": "table",
+   "section": "schedule",
+   "show_if": "TIME_MODE == dates",
+   "min_rows": 1,
+   "max_rows": 5000,
+   "row_suffix": "/",
+   "row_template": "{day} {month} {year}",
+   "columns": [
+    {
+     "key": "day",
+     "label": "Day",
+     "type": "int",
+     "min": 1,
+     "max": 31
+    },
+    {
+     "key": "month",
+     "label": "Month",
+     "type": "enum",
+     "options": [
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AUG",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DEC"
+     ]
+    },
+    {
+     "key": "year",
+     "label": "Year",
+     "type": "int",
+     "min": 1900,
+     "max": 2200
+    }
+   ],
+   "default": [
+    [
+     1,
+     "FEB",
+     2015
+    ],
+    [
+     1,
+     "MAR",
+     2015
+    ],
+    [
+     1,
+     "APR",
+     2015
+    ],
+    [
+     1,
+     "MAY",
+     2015
+    ],
+    [
+     1,
+     "JUN",
+     2015
+    ],
+    [
+     1,
+     "JUL",
+     2015
+    ],
+    [
+     1,
+     "AUG",
+     2015
+    ],
+    [
+     1,
+     "SEP",
+     2015
+    ],
+    [
+     1,
+     "OCT",
+     2015
+    ],
+    [
+     1,
+     "NOV",
+     2015
+    ],
+    [
+     1,
+     "DEC",
+     2015
+    ],
+    [
+     1,
+     "JAN",
+     2016
+    ]
+   ],
+   "generator": {
+    "type": "dates",
+    "start": [
+     "START_DAY",
+     "START_MONTH",
+     "START_YEAR"
+    ]
+   },
+   "help": "Generator: start date from the Runspec section + frequency + number of periods."
+  },
+  {
+   "key": "TSTEP",
+   "label": "TSTEP (days)",
+   "type": "number_list",
+   "section": "schedule",
+   "show_if": "TIME_MODE == tstep",
+   "default": "12*30"
+  }
+ ]
+}

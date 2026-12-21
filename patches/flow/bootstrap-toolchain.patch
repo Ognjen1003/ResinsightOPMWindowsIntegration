@@ -1,0 +1,23 @@
+diff --git a/setup-env.ps1 b/setup-env.ps1
+index b36da6b..311089a 100644
+--- a/setup-env.ps1
++++ b/setup-env.ps1
+@@ -16,9 +16,7 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
+ if (-not (Test-Path $vswhere)) { throw "vswhere not found - is Visual Studio installed?" }
+ 
+ # Prefer the newest install that has the x64 C++ toolset.
+-$vsPath = & $vswhere -products * -latest `
+-    -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+-    -property installationPath
++$vsPath = if ($env:OPM_VISUAL_STUDIO_PATH) { $env:OPM_VISUAL_STUDIO_PATH } else { & $vswhere -products '*' -latest -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath }
+ if (-not $vsPath) { throw "No VS install with the C++ x64 toolset found." }
+ 
+ $vcvars = Join-Path $vsPath 'VC\Auxiliary\Build\vcvars64.bat'
+@@ -34,6 +32,7 @@ Get-Content $tmp | ForEach-Object {
+     }
+ }
+ Remove-Item $tmp -Force
++if ($env:OPM_WINDOWS_TOOL_PATH) { $env:PATH = "$env:OPM_WINDOWS_TOOL_PATH;$env:PATH" }
+ 
+ # Set vcpkg AFTER vcvars (vcvars64 sets VCPKG_ROOT to VS's bundled copy - override it).
+ $env:VCPKG_ROOT = Join-Path $Root 'vcpkg'

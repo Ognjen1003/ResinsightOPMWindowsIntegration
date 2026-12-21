@@ -1,0 +1,21 @@
+diff --git a/ports/lapack-reference/portfile.cmake b/ports/lapack-reference/portfile.cmake
+index e9e0bc06..6550fd92 100644
+--- a/ports/lapack-reference/portfile.cmake
++++ b/ports/lapack-reference/portfile.cmake
+@@ -8,6 +8,7 @@ if(EXISTS "${CURRENT_INSTALLED_DIR}/share/clapack/copyright")
+     message(FATAL_ERROR "Can't build ${PORT} if clapack is installed. Please remove clapack:${TARGET_TRIPLET}, and try to install ${PORT}:${TARGET_TRIPLET} again.")
+ endif()
+ 
++set(VCPKG_PROVIDED_FORTRAN ON)
+ include(vcpkg_find_fortran)
+ SET(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
+ set(VCPKG_POLICY_ALLOW_OBSOLETE_MSVCRT enabled)
+diff --git a/ports/vcpkg-gfortran/portfile.cmake b/ports/vcpkg-gfortran/portfile.cmake
+index dc56e1f3..1154f553 100644
+--- a/ports/vcpkg-gfortran/portfile.cmake
++++ b/ports/vcpkg-gfortran/portfile.cmake
+@@ -1,3 +1,4 @@
++set(VCPKG_PROVIDED_FORTRAN ON)
+ include(vcpkg_find_fortran)
+ vcpkg_find_fortran(FORTRAN_CMAKE)
+ if(VCPKG_USE_INTERNAL_Fortran)

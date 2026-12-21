@@ -1,0 +1,41 @@
+diff --git a/ApplicationLibCode/CMakeLists.txt b/ApplicationLibCode/CMakeLists.txt
+index aa83829..cb56d63 100644
+--- a/ApplicationLibCode/CMakeLists.txt
++++ b/ApplicationLibCode/CMakeLists.txt
+@@ -273,6 +273,15 @@ list(APPEND CPP_SOURCES ${OPENTELEMETRY_FILES})
+ 
+ qt_add_resources(QRC_FILES Application/Resources/ApplicationLibCode.qrc)
+ 
++# Native Windows model authoring workspace from the integration repository.
++set(OPM_INPUT_DIR "${CMAKE_CURRENT_LIST_DIR}/../../src/input")
++qt_add_resources(OPM_INPUT_RESOURCES "${OPM_INPUT_DIR}/Input.qrc")
++list(APPEND CPP_SOURCES
++     "${OPM_INPUT_DIR}/InputDeck.cpp"
++     "${OPM_INPUT_DIR}/InputWorkspace.cpp"
++     "${OPM_INPUT_DIR}/InputResInsight.cpp"
++     ${OPM_INPUT_RESOURCES})
++
+ list(APPEND ALL_SOURCE_FILES ${CPP_SOURCES} ${QRC_FILES})
+ 
+ add_library(${PROJECT_NAME} OBJECT ${ALL_SOURCE_FILES})
+diff --git a/ApplicationLibCode/UserInterface/RiuMainWindow.cpp b/ApplicationLibCode/UserInterface/RiuMainWindow.cpp
+index f14526f..12a0ab7 100644
+--- a/ApplicationLibCode/UserInterface/RiuMainWindow.cpp
++++ b/ApplicationLibCode/UserInterface/RiuMainWindow.cpp
+@@ -19,6 +19,7 @@
+ /////////////////////////////////////////////////////////////////////////////////
+ 
+ #include "RiuMainWindow.h"
++#include "../../../src/input/InputResInsight.h"
+ 
+ #include "RiaBaseDefs.h"
+ #include "RiaGuiApplication.h"
+@@ -562,6 +563,8 @@ void RiuMainWindow::createMenus()
+     }
+     connect( editMenu, SIGNAL( aboutToShow() ), SLOT( slotRefreshUndoRedoActions() ) );
+ 
++    Input::installMenu( menuBar(), dockManager() );
++
+     // View menu
+     QMenu* viewMenu = RiuMenuBarBuildTools::createDefaultViewMenu( menuBar() );
+     viewMenu->addSeparator();
