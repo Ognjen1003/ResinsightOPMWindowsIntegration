@@ -75,45 +75,43 @@ def control_text(control):
             return control.window_text()
 
 
-def exercise_form(app, main, run_dir):
+def exercise_form(app, main, run_dir, model):
     from pywinauto.keyboard import send_keys
 
-    named_control(main, "Input", "MenuItem").click_input()
-
-    def model_action():
-        for window in app.windows(visible_only=True):
-            for item in window.descendants(control_type="MenuItem"):
-                if item.window_text() == "Black Oil model" and item.is_visible():
-                    return item
-        return None
-
-    wait_for(model_action, "Black Oil menu action").click_input()
-    named_control(main, "1. Runspec", "TabItem").click_input()
-    title = input_field(main, "TITLE")
-    title.set_edit_text("SPE1 GUI SMOKE")
-    input_field(main, "NX").set_edit_text("11")
-    named_control(main, "Validate / Preview", "Button").click_input()
+    coreflood = model == "coreflood"
+    # Qt menus expose a keyboard mnemonic even when the popup UIA tree is unavailable.
+    main.set_focus()
+    send_keys("%i")
+    time.sleep(0.5)
+    send_keys("{HOME}{DOWN}{ENTER}" if coreflood else "{HOME}{ENTER}")
+    named_control(main, "1. Geometry" if coreflood else "1. Runspec", "TabItem").select()
+    input_field(main, "title" if coreflood else "TITLE").set_edit_text(
+        "COREFLOOD GUI SMOKE" if coreflood else "SPE1 GUI SMOKE"
+    )
+    input_field(main, "length" if coreflood else "NX").set_edit_text("0" if coreflood else "11")
+    named_control(main, "Validate / Preview", "Button").invoke()
 
     def diagnostics():
         return control_text(named_control(main, "Validation diagnostics"))
 
-    invalid = wait_for(lambda: diagnostics() if "DX" in diagnostics() else None, "invalid dimensions rejected")
-    if "expected" not in invalid.lower():
+    error_field = "length" if coreflood else "DX"
+    invalid = wait_for(lambda: diagnostics() if error_field in diagnostics() else None, "invalid dimensions rejected")
+    if not coreflood and "expected" not in invalid.lower():
         raise AssertionError(invalid)
     print("PASS: edited grid dimensions are validated.", flush=True)
 
-    input_field(main, "NX").set_edit_text("10")
-    named_control(main, "3. Petrophysics", "TabItem").click_input()
-    input_field(main, "PORO").set_edit_text("300*0.31")
+    input_field(main, "length" if coreflood else "NX").set_edit_text("6.59" if coreflood else "10")
+    named_control(main, "2. Rock and initial state" if coreflood else "3. Petrophysics", "TabItem").select()
+    input_field(main, "poro" if coreflood else "PORO").set_edit_text("0.20" if coreflood else "300*0.31")
     main.wrapper_object().capture_as_image().save(run_dir / "input.png")
 
-    named_control(main, "Validate / Preview", "Button").click_input()
+    named_control(main, "Validate / Preview", "Button").invoke()
     wait_for(lambda: "validation passed" in diagnostics().lower(), "validated edited model")
-    named_control(main, "Flow dry run", "Button").click_input()
+    named_control(main, "Flow dry run", "Button").invoke()
     wait_for(lambda: "Flow dry run passed." in diagnostics(), "native Flow dry run via GUI", timeout=120)
     print("PASS: edited model validated in the real ResInsight GUI.", flush=True)
 
-    named_control(main, "Run Flow...", "Button").click_input()
+    named_control(main, "Run Flow...", "Button").invoke()
     # The native Windows common-file dialog is an owned HWND, outside the Qt UIA tree.
     import win32con
     import win32gui
@@ -146,7 +144,8 @@ def exercise_form(app, main, run_dir):
 
     deck = wait_for(generated_deck, "generated ECLIPSE deck")
     text = deck.read_text(encoding="utf-8")
-    if "SPE1 GUI SMOKE" not in text or "300*0.31" not in text:
+    expected = ("COREFLOOD GUI SMOKE", "250*0.2") if coreflood else ("SPE1 GUI SMOKE", "300*0.31")
+    if not all(value in text for value in expected):
         raise AssertionError("The simulation input did not contain the UI-edited title and porosity")
     output = deck.parent / "results"
     wait_for(
@@ -158,7 +157,11 @@ def exercise_form(app, main, run_dir):
     return deck
 
 
-def verify_loaded_result(port, run_dir, main):
+def verify_loaded_result(port, run_dir, main, model):
+    coreflood = model == "coreflood"
+    expected_grid = (10, 5, 5) if coreflood else (10, 10, 3)
+    expected_cells = math.prod(expected_grid)
+    expected_porosity = 0.20 if coreflood else 0.31
     import rips
     from rips.instance import RipsError
 
@@ -174,10 +177,10 @@ def verify_loaded_result(port, run_dir, main):
     )
     case = wait_for(lambda: next(iter(connection.project.cases()), None), "automatically imported case", timeout=120)
     dimensions = case.grid(0).dimensions()
-    if (dimensions.i, dimensions.j, dimensions.k) != (10, 10, 3):
+    if (dimensions.i, dimensions.j, dimensions.k) != expected_grid:
         raise AssertionError(f"Unexpected loaded grid dimensions: {dimensions}")
     dates = case.time_steps()
-    if len(dates) < 12:
+    if len(dates) < (217 if coreflood else 12):
         raise AssertionError(f"Unexpected loaded result steps: {len(dates)}")
     views = case.views()
     if not views:
@@ -185,11 +188,11 @@ def verify_loaded_result(port, run_dir, main):
     if not connection.project.summary_cases():
         raise AssertionError("The Flow job did not load summary output")
     porosity = case.active_cell_property("STATIC_NATIVE", "PORO", 0)
-    if len(porosity) != 300 or not all(math.isclose(value, 0.31, abs_tol=1e-6) for value in porosity):
+    if len(porosity) != expected_cells or not all(math.isclose(value, expected_porosity, abs_tol=1e-6) for value in porosity):
         raise AssertionError("ResInsight did not load the porosity edited in the Input tab")
     pressure = case.active_cell_property("DYNAMIC_NATIVE", "PRESSURE", len(dates) - 1)
-    if len(pressure) != 300 or not all(math.isfinite(value) for value in pressure):
-        raise AssertionError("ResInsight did not return valid results for all 300 reservoir cells")
+    if len(pressure) != expected_cells or not all(math.isfinite(value) for value in pressure):
+        raise AssertionError("ResInsight did not return valid results for all active cells")
     views[0].apply_cell_result("DYNAMIC_NATIVE", "PRESSURE")
     views[0].set_time_step(len(dates) - 1)
     project_file = run_dir / "InputFlowSmoke.rsp"
@@ -251,6 +254,7 @@ def verify_deck_roundtrip(deck, flow, mpi_bin, run_dir, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=("black-oil", "coreflood"), default="black-oil")
     parser.add_argument("--exe", type=Path, required=True)
     parser.add_argument("--flow", type=Path)
     parser.add_argument("--mpi-bin", type=Path)
@@ -314,8 +318,8 @@ def main():
         window = app.window(title_re=r".*ResInsight.*", class_name="RiuMainWindow")
         window.wait("visible enabled", timeout=45)
         window.maximize()
-        deck = exercise_form(app, window, run_dir)
-        result = verify_loaded_result(port, run_dir, window)
+        deck = exercise_form(app, window, run_dir, args.model)
+        result = verify_loaded_result(port, run_dir, window, args.model)
         if args.compare_roundtrip:
             result["deck_roundtrip_comparison"] = verify_deck_roundtrip(deck, flow, mpi_bin, run_dir, env)
         result["generated_deck"] = str(deck)

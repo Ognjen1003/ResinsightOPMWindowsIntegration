@@ -7,6 +7,7 @@ ResInsight OPM Windows Integration brings the native Windows Flow simulator and 
 | What you want to do | Where to start |
 | --- | --- |
 | Create a new black-oil reservoir model using forms | **Input → Black Oil model** |
+| Create a laboratory cylindrical plug experiment | **Input → Coreflood model** |
 | Validate or export the model created in the form | **Validate / Preview**, **Flow dry run**, or **Export deck...** |
 | Simulate an existing ECLIPSE or OPM input deck on disk | **Scripts/Jobs → Jobs → New OPM Flow Simulation...** |
 | Simulate from an existing loaded grid case with a matching input deck | Right-click the grid case and choose **New OPM Flow Simulation...** |
@@ -40,7 +41,7 @@ The prepared deck uses full double-precision numeric serialization (up to 17 sig
 
 For large existing input models, the development machine successfully parsed and exported synthetic DATA files above 1 GB, including a 5-million-cell grid with 1 million active cells. The resulting models also passed native Flow dry runs. The largest dry run used about 4.45 GiB of physical working-set memory and 6.59 GiB of private memory in the simulator. The actual memory required depends on grid size, active cells, model data and solver configuration. Full production-scale simulation times and large-model interactive GUI performance need further validation.
 
-**Compatibility with existing models:** use this job workflow for any external deck supported by the installed OPM Flow solver. The current Input form cannot reconstruct arbitrary `.DATA` files as editable form fields. It is a black-oil template for creating a new model.
+**Compatibility with existing models:** use this job workflow for any external deck supported by the installed OPM Flow solver. The current Input form cannot reconstruct arbitrary `.DATA` files as editable form fields. The Black Oil and Coreflood templates create new models from their respective forms.
 
 For an existing compositional deck, `flow_comp.exe` is also bundled in `bin/opm-flow/bin`. It can be selected as the external solver in the OPM preferences. The separately compiled compositional solver passed a native smoke run; the current model authoring form covers three-phase black-oil models.
 
@@ -86,4 +87,15 @@ INPUT-<unique-id>/
 
 The exact output extension set depends on the deck and solver output settings. The default example completes twelve monthly report steps and provides thirteen available grid-result time steps including the initial state.
 
-The generated `.DATA` files are standard text decks suitable for later use with Flow or another simulator that supports their keywords. Export and retain the deck for reproducible model input. The `.rsp` project currently saves the resulting job and analysis state; the editable Input form values are session-local and are not reconstructed automatically from an existing deck.
+The generated `.DATA` files are standard text decks suitable for later use with Flow or another simulator that supports their keywords. Export and retain the deck for reproducible model input. The `.rsp` project currently saves the resulting job and analysis state; the editable Black Oil form values are session-local and are not reconstructed automatically from an existing deck.
+
+## Laboratory Coreflood template
+
+Choose **Input → Coreflood model** to author a three-phase cylindrical core experiment. The defaults use a 6.59 cm long plug with a 3.81 cm diameter, 250 active cells, and 216 report intervals over 108 minutes. The form generates the ECLIPSE LAB deck. It accepts lengths in centimeters, absolute pressures in bar and time in seconds, and converts these into the solver's LAB units.
+
+- Geometry supports horizontal or vertical orientation, an equal-area square cross-section or a circular ACTNUM mask with area correction.
+- Rock and initial state, PVT and saturation tables are editable, including variable expressions and dissolved gas.
+- Boundary controls support water or gas injection, BHP control and reservoir-volume rate control with BHP limits.
+- Time and reporting specify the experiment duration, report interval and summary outputs.
+
+Use **Validate / Preview** to inspect the generated deck, warnings, pore volume and active cell count. **Flow dry run**, **Export deck...** and **Run Flow...** use the same native simulator and result-loading workflow as Black Oil. The **Load LAB preset** button replaces the form with the alternative literal-LAB interpretation of the supplied case. **Save case...** and **Load case...** exchange editable Coreflood JSON files with the OPM Studio web editor. The generated simulator input remains available separately as `.DATA`.

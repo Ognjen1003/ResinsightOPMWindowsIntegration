@@ -30,5 +30,6 @@ function Apply-IntegrationPatch {
 }
 
 Apply-IntegrationPatch $source 'input-workspace.patch'
+Apply-IntegrationPatch $source 'coreflood-qml.patch'
 Apply-IntegrationPatch $source 'bundled-flow.patch'
 Apply-IntegrationPatch $opmSource 'deck-roundtrip-precision.patch'

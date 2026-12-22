@@ -2,5 +2,7 @@
     <qresource prefix="/opm-input">
         <file alias="BlackOil.form.json">templates/BlackOil.form.json</file>
         <file alias="BlackOil.data.in">templates/BlackOil.data.in</file>
+        <file alias="Coreflood.form.json">templates/Coreflood.form.json</file>
+        <file alias="CorefloodModel.js">templates/CorefloodModel.js</file>
     </qresource>
 </RCC>

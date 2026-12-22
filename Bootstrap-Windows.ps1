@@ -282,10 +282,10 @@ $pwsh = Use-PortableTool @pwshPackage
 function Test-QtSdk {
     param([string] $Path)
     if (!$Path) { return $false }
-    foreach ($config in 'Qt6/Qt6Config.cmake', 'Qt6Svg/Qt6SvgConfig.cmake', 'Qt6NetworkAuth/Qt6NetworkAuthConfig.cmake') {
+    foreach ($config in 'Qt6/Qt6Config.cmake', 'Qt6Svg/Qt6SvgConfig.cmake', 'Qt6NetworkAuth/Qt6NetworkAuthConfig.cmake', 'Qt6Qml/Qt6QmlConfig.cmake') {
         if (!(Test-Path (Join-Path $Path "lib/cmake/$config"))) { return $false }
     }
-    foreach ($file in 'bin/Qt6Core.dll', 'bin/Qt6Gui.dll', 'bin/Qt6Widgets.dll', 'bin/Qt6Svg.dll', 'bin/Qt6NetworkAuth.dll', 'bin/windeployqt.exe', 'plugins/platforms/qwindows.dll') {
+    foreach ($file in 'bin/Qt6Core.dll', 'bin/Qt6Gui.dll', 'bin/Qt6Widgets.dll', 'bin/Qt6Svg.dll', 'bin/Qt6NetworkAuth.dll', 'bin/Qt6Qml.dll', 'bin/windeployqt.exe', 'plugins/platforms/qwindows.dll') {
         if (!(Test-Path (Join-Path $Path $file))) { return $false }
     }
     $qmake = Join-Path $Path 'bin/qmake.exe'
@@ -319,9 +319,9 @@ if ($QtRoot) {
             if (!$aqtReady) {
                 Invoke-Checked $python @('-m', 'pip', 'install', '--upgrade', '--target', $aqt, 'aqtinstall==3.3.0')
             }
-            Write-Host 'Installing Qt 6.10.1 MSVC x64 (Base, SVG, NetworkAuth and Windows graphics runtimes)'
+            Write-Host 'Installing Qt 6.10.1 MSVC x64 (Base, SVG, NetworkAuth, QML and Windows graphics runtimes)'
             Invoke-Checked $python @('-m', 'aqt', 'install-qt', 'windows', 'desktop', '6.10.1', 'win64_msvc2022_64',
-                '--archives', 'qtbase', 'qtsvg', 'd3dcompiler_47', 'opengl32sw', '--modules', 'qtnetworkauth',
+                '--archives', 'qtbase', 'qtsvg', 'qtdeclarative', 'd3dcompiler_47', 'opengl32sw', '--modules', 'qtnetworkauth',
                 '--outputdir', $qtInstall, '--timeout', '30')
         } finally {
             $env:PYTHONPATH = $originalPythonPath

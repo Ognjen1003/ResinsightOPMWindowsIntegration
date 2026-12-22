@@ -7,14 +7,17 @@
 
 namespace Input
 {
+enum class ModelTemplate { BlackOil, Coreflood };
+
 struct RenderedDeck
 {
     QString text;
     QStringList errors;
     QString geometryFile;
+    QStringList diagnostics;
 };
 
-QJsonObject manifest();
+QJsonObject manifest(ModelTemplate model = ModelTemplate::BlackOil);
 QJsonObject defaults(const QJsonObject& schema);
 QString valueText(const QJsonValue& value);
 bool fieldVisible(const QJsonObject& field, const QJsonObject& values);

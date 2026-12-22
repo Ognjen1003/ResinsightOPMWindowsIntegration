@@ -6,7 +6,7 @@ The project is provided as is. Building it from source is not for the faint of h
 
 If you run into build problems, feel free to get in touch with me and include the relevant build log. Constructive feedback is welcome. Please keep in mind that building from source can be demanding and time-consuming.
 
-This project brings ResInsight and OPM Flow together in a native Windows application with a graphical Input workspace. Black-oil reservoir models can be created and edited directly in the GUI, validated, exported as ECLIPSE-format .DATA files and run with OPM Flow. Existing ECLIPSE and OPM input decks can also be selected through the GUI and run as simulation jobs. Results are loaded into ResInsight automatically for analysis and visualization.
+This project brings ResInsight and OPM Flow together in a native Windows application with a graphical Input workspace. Black-oil reservoir models and laboratory coreflood experiments can be created and edited directly in the GUI, validated, exported as ECLIPSE-format .DATA files and run with OPM Flow. Existing ECLIPSE and OPM input decks can also be selected through the GUI and run as simulation jobs. Results are loaded into ResInsight automatically for analysis and visualization.
 
 ## Current development state
 
@@ -15,6 +15,8 @@ ResInsight 2026.11.1 and OPM Flow 2027.04-pre (master-2026-12-04) are compiled f
 `upstream.lock.json` records the tested upstream baseline and the source revisions used for the Windows snapshot. Future updates require successful Windows source builds and regression comparisons before they replace the validated baseline.
 
 The native Qt **Input** workspace is compiled into ResInsight v2026.11.1. The end-to-end Windows GUI test passed: editing the Black Oil form, rejecting invalid dimensions, native Flow dry run, running a 12-month simulation, and automatically opening the grid, summary and 3D pressure view. The complete GUI and both Flow executables are built from source. The saved project reopened with the same pressure, summary and 3D view. The compositional solver also completed a 28-step example with no errors and six deck or summary-keyword warnings. The full-precision deck serialization patch was validated with exact numerical agreement between the GUI-prepared and original SPE1-style deck. Norne and two synthetic input decks above 1 GB passed parser/export checks and native Flow dry runs.
+
+The Coreflood template was also tested through the native GUI, from editing the laboratory model to Flow simulation and reopening the results. The test loaded 250 active cells and 217 time states.
 
 ## Automatic Windows setup and build
 
@@ -26,7 +28,7 @@ Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/Ognje
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrap
 ~~~
 
-The bootstrap detects and reuses suitable tools that are already installed. On a fresh machine it prepares Git (MinGit 2.46.2), CMake 4.0.2, Ninja 1.12.1 and PowerShell 7.6.6 in the project's ignored local cache, installs Python 3.13.2 for the current user, creates an isolated project Python environment, and uses the signed Visual Studio 2022 Build Tools installer to acquire the C++ toolset and Windows SDK 26100. It downloads the Qt 6.10.1 MSVC x64 SDK through [aqtinstall 3.3.0](https://aqtinstall.readthedocs.io/en/v3.3.0/getting_started.html), including Qt Base, SVG, NetworkAuth and the Windows graphics runtimes. Archive and Python installer downloads have pinned SHA-256 checksums. The Visual Studio installer is verified by its Microsoft digital signature and uses the Visual Studio 2022 servicing channel.
+The bootstrap detects and reuses suitable tools that are already installed. On a fresh machine it prepares Git (MinGit 2.46.2), CMake 4.0.2, Ninja 1.12.1 and PowerShell 7.6.6 in the project's ignored local cache, installs Python 3.13.2 for the current user, creates an isolated project Python environment, and uses the signed Visual Studio 2022 Build Tools installer to acquire the C++ toolset and Windows SDK 26100. It downloads the Qt 6.10.1 MSVC x64 SDK through [aqtinstall 3.3.0](https://aqtinstall.readthedocs.io/en/v3.3.0/getting_started.html), including Qt Base, SVG, NetworkAuth, Qt Declarative (QML) and the Windows graphics runtimes. Archive and Python installer downloads have pinned SHA-256 checksums. The Visual Studio installer is verified by its Microsoft digital signature and uses the Visual Studio 2022 servicing channel.
 
 An internet connection is required. Windows can display a UAC prompt for Visual Studio Build Tools. If Microsoft requests a restart, restart Windows and rerun the same bootstrap. Installations and verified downloads are reused. The default checkout is `%LOCALAPPDATA%/ri-opm`; paths with spaces require a different short writable project directory. When the script is run from an existing checkout, it uses that checkout automatically.
 
@@ -51,7 +53,7 @@ The repository is source-only. Follow the build instructions below to generate t
 | Visual Studio 2022 | Community 17.14, Desktop development with C++, MSVC v143 x64/x86 (compiler 19.44.35209.0), Windows SDK 10.0.26100.0, C++ CMake tools for Windows, and the MSVC redist files including LLVM OpenMP | [VS 2022 release history and installers](https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-history) and [C++ workload installation](https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation) |
 | CMake and Ninja | CMake 4.0.2 on PATH; Ninja 1.12.1 from Visual Studio | [CMake 4.0.2](https://github.com/Kitware/CMake/releases/tag/v4.0.2) |
 | Python | Python 3.13.2 x64 with pip, available as `python` | [Python 3.13.2](https://www.python.org/downloads/release/python-3132/) |
-| Qt development SDK | Qt 6.10.1 MSVC 2022 64-bit, including Qt Base, Qt SVG and Qt Network Authorization | [Qt installation](https://doc.qt.io/qt-6.10/get-and-install-qt.html), [Qt 6.10 supported platforms](https://doc.qt.io/qt-6.10/supported-platforms.html) |
+| Qt development SDK | Qt 6.10.1 MSVC 2022 64-bit, including Qt Base, Qt SVG, Qt Network Authorization and Qt Declarative (QML) | [Qt installation](https://doc.qt.io/qt-6.10/get-and-install-qt.html), [Qt 6.10 supported platforms](https://doc.qt.io/qt-6.10/supported-platforms.html) |
 
 Use a Windows x64 PC with an SSD. A 16 GB machine completed the build, but heavy C++ compilation experienced memory pressure. 32 GB RAM and at least 50 GB of free disk space after installing the tools are practical recommendations. The completed development checkout, build trees, dependency caches and SDK used about 18.5 GiB of logical file space; the staged application was approximately 330 MiB. Build-time temporary storage can exceed these completed sizes. Allow several hours for the initial build with an empty dependency cache. A working internet connection is needed to retrieve sources and dependencies.
 
@@ -73,9 +75,10 @@ $QtRoot = 'C:/Qt/6.10.1/msvc2022_64'
 Test-Path "$QtRoot/lib/cmake/Qt6/Qt6Config.cmake"
 Test-Path "$QtRoot/lib/cmake/Qt6Svg/Qt6SvgConfig.cmake"
 Test-Path "$QtRoot/lib/cmake/Qt6NetworkAuth/Qt6NetworkAuthConfig.cmake"
+Test-Path "$QtRoot/lib/cmake/Qt6Qml/Qt6QmlConfig.cmake"
 ~~~
 
-Adjust `$QtRoot` to the actual SDK location. All three Qt checks should return `True`.
+Adjust `$QtRoot` to the actual SDK location. All four Qt checks should return `True`.
 
 ### 2. Clone and build
 
@@ -179,7 +182,7 @@ See [the user guide](docs/USER-GUIDE.md) for existing decks, Input model authori
 ## Repository layout
 
 - `resinsight-source/` — pinned ResInsight Git submodule.
-- `src/input/` — native Input workspace and Black Oil template source.
+- `src/input/` — native Input workspace and Black Oil and Coreflood template sources.
 - `patches/resinsight/` — source integration patch and application script.
 - `Bootstrap-Windows.ps1` — standalone Windows dependency setup, source checkout and build.
 - `scripts/Build-Integrated.ps1` — combined GUI and Flow build and staging.

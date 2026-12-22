@@ -51,20 +51,25 @@ QString runJob(const QString& data, const QString& workingDirectory)
 void Input::installMenu(QMenuBar* menuBar, ads::CDockManager* dockManager)
 {
     auto* menu = menuBar->addMenu("&Input");
-    auto* action = menu->addAction("Black Oil model");
-    QObject::connect(action, &QAction::triggered, menu, [dockManager, dock = QPointer<ads::CDockWidget>()]() mutable
+    auto addModel = [menu, dockManager](const QString& name, const QString& title, const QString& id, ModelTemplate model)
     {
-        if (!dock)
+        auto* action = menu->addAction(name);
+        QObject::connect(action, &QAction::triggered, menu, [dockManager, title, id, model, dock = QPointer<ads::CDockWidget>()]() mutable
         {
-            dock = RiuDockWidgetTools::createDockWidget("Input", "OpmInputWorkspace", dockManager);
-            dock->setWidget(new Workspace(validateDeck, runJob, []
+            if (!dock)
             {
-                auto* preferences = RiaPreferencesOpm::current();
-                return preferences->useWsl() ? QString() : preferences->opmFlowCommand();
-            }, dock));
-            dockManager->addDockWidget(ads::DockWidgetArea::CenterDockWidgetArea, dock, dockManager->centralWidget()->dockAreaWidget());
-        }
-        dock->toggleView(true);
-        dock->setAsCurrentTab();
-    });
+                dock = RiuDockWidgetTools::createDockWidget(title, id, dockManager);
+                dock->setWidget(new Workspace(validateDeck, runJob, []
+                {
+                    auto* preferences = RiaPreferencesOpm::current();
+                    return preferences->useWsl() ? QString() : preferences->opmFlowCommand();
+                }, dock, model));
+                dockManager->addDockWidget(ads::DockWidgetArea::CenterDockWidgetArea, dock, dockManager->centralWidget()->dockAreaWidget());
+            }
+            dock->toggleView(true);
+            dock->setAsCurrentTab();
+        });
+    };
+    addModel("Black Oil model", "Input", "OpmInputWorkspace", ModelTemplate::BlackOil);
+    addModel("Coreflood model", "Coreflood Input", "OpmCorefloodWorkspace", ModelTemplate::Coreflood);
 }

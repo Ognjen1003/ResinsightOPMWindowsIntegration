@@ -1,0 +1,833 @@
+{
+  "title": "Coreflood – cylindrical plug (LAB)",
+  "model": "coreflood",
+  "units": "LAB",
+  "sections": [
+    {
+      "key": "geometry",
+      "label": "1. Geometry"
+    },
+    {
+      "key": "rock",
+      "label": "2. Rock and initial state"
+    },
+    {
+      "key": "fluids",
+      "label": "3. Fluid properties"
+    },
+    {
+      "key": "saturation",
+      "label": "4. Saturation functions"
+    },
+    {
+      "key": "boundary",
+      "label": "5. Boundary controls"
+    },
+    {
+      "key": "time",
+      "label": "6. Time and schedule"
+    },
+    {
+      "key": "reporting",
+      "label": "7. Reporting"
+    }
+  ],
+  "fields": [
+    {
+      "key": "title",
+      "section": "geometry",
+      "label": "Case title",
+      "type": "text",
+      "default": "Coreflood - cylindrical plug"
+    },
+    {
+      "key": "orientation",
+      "section": "geometry",
+      "label": "Core orientation",
+      "type": "enum",
+      "default": "horizontal",
+      "options": [
+        {
+          "value": "horizontal",
+          "label": "Horizontal – X axis"
+        },
+        {
+          "value": "vertical",
+          "label": "Vertical – Z axis"
+        }
+      ]
+    },
+    {
+      "key": "crossMode",
+      "section": "geometry",
+      "label": "Numerical cross-section",
+      "type": "enum",
+      "default": "square",
+      "options": [
+        {
+          "value": "square",
+          "label": "Equivalent square – equal circular area"
+        },
+        {
+          "value": "actnum",
+          "label": "Circular ACTNUM mask – full active cells"
+        }
+      ],
+      "help": "For ACTNUM, use at least 5 cells in each transverse direction. Cell area is automatically corrected to the physical circular area."
+    },
+    {
+      "key": "length",
+      "section": "geometry",
+      "label": "Core length (cm)",
+      "type": "number",
+      "default": 6.59
+    },
+    {
+      "key": "diameter",
+      "section": "geometry",
+      "label": "Core diameter (cm)",
+      "type": "number",
+      "default": 3.81
+    },
+    {
+      "key": "nx",
+      "section": "geometry",
+      "label": "NX cells",
+      "type": "number",
+      "default": 10
+    },
+    {
+      "key": "ny",
+      "section": "geometry",
+      "label": "NY cells",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "nz",
+      "section": "geometry",
+      "label": "NZ cells",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "top",
+      "section": "geometry",
+      "label": "Top depth (cm)",
+      "type": "number",
+      "default": 187
+    },
+    {
+      "key": "variables",
+      "section": "geometry",
+      "label": "Named input variables",
+      "type": "multiline",
+      "default": "",
+      "help": "One name = number or name = another_name per line. Use names in scalar and table values. No expressions."
+    },
+    {
+      "key": "poro",
+      "section": "rock",
+      "label": "Porosity (fraction)",
+      "type": "number",
+      "default": 0.19
+    },
+    {
+      "key": "kx",
+      "section": "rock",
+      "label": "X permeability (mD)",
+      "type": "number",
+      "default": 57.9
+    },
+    {
+      "key": "ky",
+      "section": "rock",
+      "label": "Y permeability (mD)",
+      "type": "number",
+      "default": 57.9
+    },
+    {
+      "key": "kz",
+      "section": "rock",
+      "label": "Z permeability (mD)",
+      "type": "number",
+      "default": 57.9
+    },
+    {
+      "key": "p0",
+      "section": "rock",
+      "label": "Initial pressure (bar absolute)",
+      "type": "number",
+      "default": 100
+    },
+    {
+      "key": "sw",
+      "section": "rock",
+      "label": "Initial water saturation",
+      "type": "number",
+      "default": 0.233
+    },
+    {
+      "key": "sg",
+      "section": "rock",
+      "label": "Initial gas saturation",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "rs",
+      "section": "rock",
+      "label": "Initial dissolved gas ratio (scc/scc)",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "rockP",
+      "section": "rock",
+      "label": "Rock reference pressure (bar absolute)",
+      "type": "number",
+      "default": 1.0132
+    },
+    {
+      "key": "cr",
+      "section": "rock",
+      "label": "Rock compressibility (1/bar)",
+      "type": "number",
+      "default": 1e-06
+    },
+    {
+      "key": "waterP",
+      "section": "fluids",
+      "label": "Water reference pressure (bar absolute)",
+      "type": "number",
+      "default": 100
+    },
+    {
+      "key": "bw",
+      "section": "fluids",
+      "label": "Water formation volume factor (rcc/scc)",
+      "type": "number",
+      "default": 1.029
+    },
+    {
+      "key": "cw",
+      "section": "fluids",
+      "label": "Water compressibility (1/bar)",
+      "type": "number",
+      "default": 5e-05
+    },
+    {
+      "key": "muw",
+      "section": "fluids",
+      "label": "Water viscosity (cP)",
+      "type": "number",
+      "default": 0.966
+    },
+    {
+      "key": "cvw",
+      "section": "fluids",
+      "label": "Water viscosibility (1/bar)",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "pvdg",
+      "section": "fluids",
+      "label": "Gas PVT (PVDG)",
+      "type": "table",
+      "default": [
+        [
+          46.0,
+          0.007901571,
+          0.017801
+        ],
+        [
+          48.0,
+          0.007792135,
+          0.017802
+        ],
+        [
+          50.0,
+          0.007685911,
+          0.017803
+        ],
+        [
+          52.0,
+          0.007582773,
+          0.017804
+        ],
+        [
+          54.0,
+          0.0074826,
+          0.017805
+        ],
+        [
+          56.0,
+          0.007385277,
+          0.017806
+        ],
+        [
+          58.0,
+          0.007290697,
+          0.017807
+        ],
+        [
+          60.0,
+          0.007198756,
+          0.017808
+        ],
+        [
+          62.0,
+          0.007109357,
+          0.017809
+        ],
+        [
+          64.0,
+          0.007022405,
+          0.01781
+        ],
+        [
+          66.0,
+          0.006937811,
+          0.017811
+        ],
+        [
+          68.0,
+          0.006855491,
+          0.017812
+        ],
+        [
+          100.0,
+          0.0065,
+          0.017815
+        ]
+      ],
+      "columns": [
+        {
+          "key": "0",
+          "label": "Pressure (bar abs)",
+          "type": "number"
+        },
+        {
+          "key": "1",
+          "label": "Bg (rcc/scc)",
+          "type": "number"
+        },
+        {
+          "key": "2",
+          "label": "Viscosity (cP)",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "key": "pvto",
+      "section": "fluids",
+      "label": "Live oil PVT (PVTO)",
+      "type": "table",
+      "default": [
+        [
+          1e-05,
+          1.0,
+          1.000000001,
+          24.4
+        ],
+        [
+          2e-05,
+          100.0,
+          1.000000002,
+          24.3
+        ],
+        [
+          "",
+          120.0,
+          1.000000001,
+          24.4
+        ]
+      ],
+      "columns": [
+        {
+          "key": "0",
+          "label": "Rs (scc/scc)",
+          "type": "number"
+        },
+        {
+          "key": "1",
+          "label": "Pressure (bar abs)",
+          "type": "number"
+        },
+        {
+          "key": "2",
+          "label": "Bo (rcc/scc)",
+          "type": "number"
+        },
+        {
+          "key": "3",
+          "label": "Viscosity (cP)",
+          "type": "number"
+        }
+      ],
+      "help": "Leave Rs blank or enter 1* for a continuation row."
+    },
+    {
+      "key": "rhoO",
+      "section": "fluids",
+      "label": "Oil density (g/cc)",
+      "type": "number",
+      "default": 0.8416
+    },
+    {
+      "key": "rhoW",
+      "section": "fluids",
+      "label": "Water density (g/cc)",
+      "type": "number",
+      "default": 1.0182
+    },
+    {
+      "key": "rhoG",
+      "section": "fluids",
+      "label": "Gas density (g/cc)",
+      "type": "number",
+      "default": 0.000762751799
+    },
+    {
+      "key": "swfn",
+      "section": "saturation",
+      "label": "Water saturation (SWFN)",
+      "type": "table",
+      "default": [
+        [
+          0.233,
+          0.0,
+          50.0
+        ],
+        [
+          0.42,
+          0.05573,
+          5.0
+        ],
+        [
+          0.45,
+          0.0911,
+          4.0
+        ],
+        [
+          0.48,
+          0.12731,
+          3.2
+        ],
+        [
+          0.5,
+          0.1666,
+          2.4
+        ],
+        [
+          0.52,
+          0.2069,
+          1.6
+        ],
+        [
+          0.54,
+          0.24426,
+          0.8
+        ],
+        [
+          0.56,
+          0.31269,
+          0.75
+        ],
+        [
+          0.59,
+          0.40559,
+          0.7
+        ],
+        [
+          0.62,
+          0.52456,
+          0.65
+        ],
+        [
+          0.64,
+          0.63388,
+          0.6
+        ],
+        [
+          0.66,
+          0.73095,
+          0.55
+        ],
+        [
+          0.68,
+          0.80903,
+          0.5
+        ],
+        [
+          0.69,
+          0.85428,
+          0.45
+        ],
+        [
+          0.71,
+          1.0,
+          0.4
+        ]
+      ],
+      "columns": [
+        {
+          "key": "0",
+          "label": "Sw",
+          "type": "number"
+        },
+        {
+          "key": "1",
+          "label": "Krw",
+          "type": "number"
+        },
+        {
+          "key": "2",
+          "label": "Pcow (bar)",
+          "type": "number"
+        }
+      ],
+      "help": "Dependent columns accept * or 1* for interpolation."
+    },
+    {
+      "key": "sgfn",
+      "section": "saturation",
+      "label": "Gas saturation (SGFN)",
+      "type": "table",
+      "default": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.025,
+          0.0
+        ],
+        [
+          0.35,
+          0.05,
+          0.0
+        ],
+        [
+          0.55,
+          0.15,
+          0.0
+        ],
+        [
+          0.65,
+          0.25,
+          0.0
+        ],
+        [
+          0.767,
+          1.0,
+          0.0
+        ]
+      ],
+      "columns": [
+        {
+          "key": "0",
+          "label": "Sg",
+          "type": "number"
+        },
+        {
+          "key": "1",
+          "label": "Krg",
+          "type": "number"
+        },
+        {
+          "key": "2",
+          "label": "Pcog (bar)",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "key": "sof3",
+      "section": "saturation",
+      "label": "Oil saturation (SOF3)",
+      "type": "table",
+      "default": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.29,
+          0.0,
+          0.0
+        ],
+        [
+          0.31,
+          0.0,
+          0.0
+        ],
+        [
+          0.32,
+          0.0,
+          0.005882352941176477
+        ],
+        [
+          0.34,
+          0.0,
+          0.017647058823529432
+        ],
+        [
+          0.36,
+          1e-05,
+          0.029411764705882353
+        ],
+        [
+          0.38,
+          4e-05,
+          0.0411764705882353
+        ],
+        [
+          0.41,
+          0.00026,
+          0.0588235294117647
+        ],
+        [
+          0.44,
+          0.00094,
+          0.07647058823529412
+        ],
+        [
+          0.46,
+          0.00238,
+          0.08823529411764708
+        ],
+        [
+          0.48,
+          0.004,
+          0.1
+        ],
+        [
+          0.5,
+          0.00716,
+          0.12000000000000002
+        ],
+        [
+          0.52,
+          0.01312,
+          0.14000000000000004
+        ],
+        [
+          0.55,
+          0.02433,
+          0.17000000000000007
+        ],
+        [
+          0.58,
+          0.04952,
+          0.2
+        ],
+        [
+          0.767,
+          1.0,
+          1.0
+        ]
+      ],
+      "columns": [
+        {
+          "key": "0",
+          "label": "So",
+          "type": "number"
+        },
+        {
+          "key": "1",
+          "label": "Krow",
+          "type": "number"
+        },
+        {
+          "key": "2",
+          "label": "Krog",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "key": "fluid",
+      "section": "boundary",
+      "label": "Injected fluid",
+      "type": "enum",
+      "default": "WATER",
+      "options": [
+        {
+          "value": "WATER",
+          "label": "Water"
+        },
+        {
+          "value": "GAS",
+          "label": "Gas"
+        }
+      ]
+    },
+    {
+      "key": "mode",
+      "section": "boundary",
+      "label": "Experiment control",
+      "type": "enum",
+      "default": "BHP",
+      "options": [
+        {
+          "value": "BHP",
+          "label": "Pressure-driven BHP"
+        },
+        {
+          "value": "RESV",
+          "label": "Volume-driven RESV"
+        }
+      ]
+    },
+    {
+      "key": "injDelta",
+      "section": "boundary",
+      "label": "Injection pressure offset (bar)",
+      "type": "number",
+      "default": 4.75,
+      "show_if": "mode == BHP"
+    },
+    {
+      "key": "prodDelta",
+      "section": "boundary",
+      "label": "Production pressure offset (bar)",
+      "type": "number",
+      "default": 3
+    },
+    {
+      "key": "capDelta",
+      "section": "boundary",
+      "label": "Injection BHP limit offset (bar)",
+      "type": "number",
+      "default": 10,
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "qIn",
+      "section": "boundary",
+      "label": "Injection input rate (cc/min)",
+      "type": "number",
+      "default": 1,
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "qOut",
+      "section": "boundary",
+      "label": "Production reservoir rate (rcc/min)",
+      "type": "number",
+      "default": 1,
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "rateBasis",
+      "section": "boundary",
+      "label": "Injection volume basis",
+      "type": "enum",
+      "default": "metered",
+      "options": [
+        {
+          "value": "metered",
+          "label": "Metered at pressure"
+        },
+        {
+          "value": "surface",
+          "label": "Surface standard volume"
+        },
+        {
+          "value": "reservoir",
+          "label": "Reservoir volume"
+        }
+      ],
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "meterP",
+      "section": "boundary",
+      "label": "Metering pressure (bar absolute)",
+      "type": "number",
+      "default": 100,
+      "help": "Used for the metered volume basis.",
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "convertP",
+      "section": "boundary",
+      "label": "Conversion pressure (bar absolute)",
+      "type": "number",
+      "default": 100,
+      "help": "Used when converting surface or metered volumes.",
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "extrapolate",
+      "section": "boundary",
+      "label": "Allow gas PVT extrapolation",
+      "type": "bool",
+      "default": false,
+      "show_if": "mode == RESV"
+    },
+    {
+      "key": "portFactor",
+      "section": "boundary",
+      "label": "Port coupling multiplier",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "wellDiameter",
+      "section": "boundary",
+      "label": "Port diameter (cm)",
+      "type": "number",
+      "default": 0.06
+    },
+    {
+      "key": "start",
+      "section": "time",
+      "label": "Start date (YYYY-MM-DD)",
+      "type": "text",
+      "default": "2027-01-01"
+    },
+    {
+      "key": "dt",
+      "section": "time",
+      "label": "Report interval (seconds)",
+      "type": "number",
+      "default": 30
+    },
+    {
+      "key": "duration",
+      "section": "time",
+      "label": "Total injection time (seconds)",
+      "type": "number",
+      "default": 6480
+    },
+    {
+      "key": "summaryProfiles",
+      "section": "reporting",
+      "label": "Additional block pressure, capillarity and permeability diagnostics",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "summaryConnections",
+      "section": "reporting",
+      "label": "Per-connection pressure and signed phase / reservoir flow rates",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "sourceInterpretation",
+      "section": "reporting",
+      "label": "Source pressure convention",
+      "type": "text",
+      "default": "bar",
+      "hidden": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <QJsonObject>
+#include "InputDeck.h"
 #include <QList>
 #include <QWidget>
 #include <functional>
@@ -21,7 +21,8 @@ public:
     using DeckValidator = std::function<QString(const QString&)>;
     using JobRunner = std::function<QString(const QString&, const QString&)>;
     using FlowCommand = std::function<QString()>;
-    Workspace(DeckValidator validator, JobRunner runner, FlowCommand flowCommand = {}, QWidget* parent = nullptr);
+    Workspace(DeckValidator validator, JobRunner runner, FlowCommand flowCommand = {}, QWidget* parent = nullptr,
+              ModelTemplate model = ModelTemplate::BlackOil);
 
 private:
     struct Field
@@ -37,10 +38,16 @@ private:
     void updateVisibility();
     enum class Action { Preview, Export, Run, DryRun };
     void process(Action action);
-    void startDryRun(const QString& path, std::shared_ptr<QTemporaryDir> staging);
+    void startDryRun(const QString& path, std::shared_ptr<QTemporaryDir> staging, const QStringList& diagnostics);
+    void saveCorefloodForm();
+    void loadCorefloodForm();
+    void resetCorefloodLabPreset();
     void showMessages(const QStringList& messages);
 
+    ModelTemplate m_model;
     QJsonObject m_schema;
+    QJsonObject m_formValues;
+    bool m_settingValues = false;
     QList<Field> m_fields;
     QTabWidget* m_tabs;
     QPlainTextEdit* m_preview;

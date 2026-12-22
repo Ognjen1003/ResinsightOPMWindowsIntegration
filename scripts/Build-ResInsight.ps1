@@ -25,8 +25,8 @@ function Invoke-Native {
     }
 }
 
-if (!(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6/Qt6Config.cmake')) -or !(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6Svg/Qt6SvgConfig.cmake')) -or !(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6NetworkAuth/Qt6NetworkAuthConfig.cmake'))) {
-    throw 'Select the Qt 6 MSVC x64 development SDK with SVG and NetworkAuth (Windows CI baseline: Qt 6.10.1).'
+if (!(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6/Qt6Config.cmake')) -or !(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6Svg/Qt6SvgConfig.cmake')) -or !(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6NetworkAuth/Qt6NetworkAuthConfig.cmake')) -or !(Test-Path (Join-Path $QtRoot 'lib/cmake/Qt6Qml/Qt6QmlConfig.cmake'))) {
+    throw 'Select the Qt 6 MSVC x64 development SDK with SVG, NetworkAuth and QML (Windows CI baseline: Qt 6.10.1).'
 }
 
 New-Item -ItemType Directory -Force $build, $logs | Out-Null

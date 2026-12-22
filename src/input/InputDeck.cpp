@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "InputDeck.h"
+#include "CorefloodDeck.h"
 
 #include <QDate>
 #include <QDir>
@@ -326,9 +327,10 @@ QString renderTemplate(QString text, const QJsonObject& values, const QHash<QStr
 }
 }
 
-QJsonObject Input::manifest()
+QJsonObject Input::manifest(ModelTemplate model)
 {
-    return QJsonDocument::fromJson(resource(":/opm-input/BlackOil.form.json").toUtf8()).object();
+    const QString path = model == ModelTemplate::Coreflood ? ":/opm-input/Coreflood.form.json" : ":/opm-input/BlackOil.form.json";
+    return QJsonDocument::fromJson(resource(path).toUtf8()).object();
 }
 
 QString Input::valueText(const QJsonValue& value)
@@ -355,6 +357,8 @@ bool Input::fieldVisible(const QJsonObject& field, const QJsonObject& values)
 
 Input::RenderedDeck Input::render(const QJsonObject& schema, const QJsonObject& values)
 {
+    if (schema["model"].toString() == "coreflood") return renderCoreflood(values);
+
     RenderedDeck result;
     QHash<QString, QString> substitutions;
     QHash<QString, Rows> tables;

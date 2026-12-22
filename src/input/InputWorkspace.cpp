@@ -2,6 +2,7 @@
 
 #include "InputWorkspace.h"
 #include "InputDeck.h"
+#include "CorefloodDeck.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -11,6 +12,10 @@
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QJsonArray>
+#include <QJsonDocument>
+#include <QFile>
+#include <QSaveFile>
+#include <QMessageBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -28,17 +33,17 @@
 
 namespace Input
 {
-Workspace::Workspace(DeckValidator validator, JobRunner runner, FlowCommand flowCommand, QWidget* parent)
-    : QWidget(parent), m_schema(manifest()), m_tabs(new QTabWidget(this)), m_preview(new QPlainTextEdit(this)),
+Workspace::Workspace(DeckValidator validator, JobRunner runner, FlowCommand flowCommand, QWidget* parent, ModelTemplate model)
+    : QWidget(parent), m_model(model), m_schema(manifest(model)), m_tabs(new QTabWidget(this)), m_preview(new QPlainTextEdit(this)),
       m_messages(new QPlainTextEdit(this)), m_validate(std::move(validator)), m_run(std::move(runner)), m_flowCommand(std::move(flowCommand))
 {
-    setAccessibleName("Black Oil Input");
+    setAccessibleName(m_model == ModelTemplate::Coreflood ? "Coreflood Input" : "Black Oil Input");
     m_tabs->setObjectName("opmInputTabs");
     m_tabs->setAccessibleName("Input sections");
     m_preview->setAccessibleName("Deck preview");
     m_messages->setAccessibleName("Validation diagnostics");
     auto* layout = new QVBoxLayout(this);
-    auto* title = new QLabel("Black Oil - three phase, METRIC", this);
+    auto* title = new QLabel(m_model == ModelTemplate::Coreflood ? m_schema["title"].toString() : QString("Black Oil - three phase, METRIC"), this);
     layout->addWidget(title);
     layout->addWidget(m_tabs, 1);
 
@@ -51,7 +56,7 @@ Workspace::Workspace(DeckValidator validator, JobRunner runner, FlowCommand flow
         for (const auto& fieldValue : m_schema["fields"].toArray())
         {
             const auto field = fieldValue.toObject();
-            if (field["section"] == section["key"]) form->addWidget(createField(field, page));
+            if (field["section"] == section["key"] && !field["hidden"].toBool()) form->addWidget(createField(field, page));
         }
         form->addStretch();
         scroll->setWidget(page);
@@ -69,6 +74,12 @@ Workspace::Workspace(DeckValidator validator, JobRunner runner, FlowCommand flow
         connect(button, &QPushButton::clicked, this, action);
     };
     addButton("Reset defaults", [this] { if (!m_dryProcess) setValues(defaults(m_schema)); });
+    if (m_model == ModelTemplate::Coreflood)
+    {
+        addButton("Load LAB preset", [this] { resetCorefloodLabPreset(); });
+        addButton("Save case...", [this] { saveCorefloodForm(); });
+        addButton("Load case...", [this] { loadCorefloodForm(); });
+    }
     buttons->addStretch();
     addButton("Validate / Preview", [this] { process(Action::Preview); });
     addButton("Flow dry run", [this] { process(Action::DryRun); });
@@ -157,8 +168,30 @@ QWidget* Workspace::createField(const QJsonObject& spec, QWidget* parent)
                            option.isObject() ? obj["value"].toString() : option.toString());
         }
         layout->addWidget(combo);
-        connect(combo, &QComboBox::currentIndexChanged, this, [this] { updateVisibility(); });
+        connect(combo, &QComboBox::currentIndexChanged, this, [this, spec]
+        {
+            if (m_model == ModelTemplate::Coreflood && !m_settingValues && spec["key"].toString() == "orientation")
+            {
+                auto* nx = findChild<QLineEdit*>("opmInputField_nx");
+                auto* nz = findChild<QLineEdit*>("opmInputField_nz");
+                if (nx && nz)
+                {
+                    const QString x = nx->text();
+                    nx->setText(nz->text());
+                    nz->setText(x);
+                }
+            }
+            updateVisibility();
+        });
         editor = combo;
+    }
+    else if (type == "multiline")
+    {
+        auto* text = new QPlainTextEdit(container);
+        text->setMinimumHeight(100);
+        text->setMaximumHeight(160);
+        layout->addWidget(text);
+        editor = text;
     }
     else
     {
@@ -190,7 +223,7 @@ QWidget* Workspace::createField(const QJsonObject& spec, QWidget* parent)
 
 QJsonObject Workspace::values() const
 {
-    QJsonObject result;
+    QJsonObject result = m_formValues;
     for (const auto& field : m_fields)
     {
         const QString key = field.spec["key"].toString();
@@ -212,12 +245,16 @@ QJsonObject Workspace::values() const
             result.insert(key, check->isChecked());
         else if (const auto* line = qobject_cast<QLineEdit*>(field.editor))
             result.insert(key, line->text());
+        else if (const auto* text = qobject_cast<QPlainTextEdit*>(field.editor))
+            result.insert(key, text->toPlainText());
     }
     return result;
 }
 
 void Workspace::setValues(const QJsonObject& values)
 {
+    m_settingValues = true;
+    m_formValues = values;
     for (const auto& field : m_fields)
     {
         const auto value = values.value(field.spec["key"].toString());
@@ -239,7 +276,10 @@ void Workspace::setValues(const QJsonObject& values)
             check->setChecked(value.toBool());
         else if (auto* line = qobject_cast<QLineEdit*>(field.editor))
             line->setText(valueText(value));
+        else if (auto* text = qobject_cast<QPlainTextEdit*>(field.editor))
+            text->setPlainText(valueText(value));
     }
+    m_settingValues = false;
     updateVisibility();
     m_preview->clear();
     m_messages->clear();
@@ -265,7 +305,7 @@ void Workspace::process(Action action)
     m_preview->setPlainText(deck.text);
     if (!deck.errors.isEmpty())
     {
-        showMessages(deck.errors);
+        showMessages(deck.errors + deck.diagnostics);
         return;
     }
     auto staging = std::make_shared<QTemporaryDir>();
@@ -284,10 +324,10 @@ void Workspace::process(Action action)
     }
     if (!deck.geometryFile.isEmpty()) deck.geometryFile = staging->filePath("GRID.INC");
     m_tabs->setCurrentWidget(m_preview);
-    showMessages({"Form and deck parser validation passed."});
+    showMessages(QStringList{"Form and deck parser validation passed."} + deck.diagnostics);
     if (action == Action::DryRun)
     {
-        startDryRun(previewFile, staging);
+        startDryRun(previewFile, staging, deck.diagnostics);
         return;
     }
     if (action == Action::Export)
@@ -299,7 +339,7 @@ void Workspace::process(Action action)
         if (dialog.exec() != QDialog::Accepted) return;
         const QString path = dialog.selectedFiles().first();
         error = writeDeck(deck, path);
-        showMessages({error.isEmpty() ? "Exported " + path : error});
+        showMessages(QStringList{error.isEmpty() ? "Exported " + path : error} + deck.diagnostics);
     }
     if (action == Action::Run)
     {
@@ -317,11 +357,11 @@ void Workspace::process(Action action)
         if (error.isEmpty()) error = m_validate(deckPath);
         if (error.isEmpty() && !QDir().mkdir(results)) error = "Could not create result directory";
         if (error.isEmpty()) error = m_run(deckPath, results);
-        showMessages({error.isEmpty() ? "Flow job started. Input: " + deckPath : error});
+        showMessages(QStringList{error.isEmpty() ? "Flow job started. Input: " + deckPath : error} + deck.diagnostics);
     }
 }
 
-void Workspace::startDryRun(const QString& path, std::shared_ptr<QTemporaryDir> staging)
+void Workspace::startDryRun(const QString& path, std::shared_ptr<QTemporaryDir> staging, const QStringList& diagnostics)
 {
     const QString program = m_flowCommand ? m_flowCommand() : QString();
     if (program.isEmpty())
@@ -357,7 +397,64 @@ void Workspace::startDryRun(const QString& path, std::shared_ptr<QTemporaryDir> 
             process->deleteLater();
         }
     });
-    showMessages({"Running native Flow dry run..."});
+    showMessages(QStringList{"Running native Flow dry run..."} + diagnostics);
     process->start(program, {path, "--enable-dry-run=true", "--output-dir=" + staging->path()});
 }
+
+void Workspace::saveCorefloodForm()
+{
+    if (m_dryProcess) return;
+    const QString path = QFileDialog::getSaveFileName(this, "Save Coreflood case", "coreflood_case.json", "Coreflood cases (*.json)");
+    if (path.isEmpty()) return;
+    const QJsonObject payload{{"schema", "coreflood-studio"}, {"version", 3}, {"state", values()}};
+    const auto bytes = QJsonDocument(payload).toJson(QJsonDocument::Indented);
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
+        showMessages({"Could not save the Coreflood case: " + file.errorString()});
+    else
+        showMessages({"Saved " + path});
+}
+
+void Workspace::loadCorefloodForm()
+{
+    if (m_dryProcess) return;
+    const QString path = QFileDialog::getOpenFileName(this, "Load Coreflood case", {}, "Coreflood cases (*.json)");
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 5 * 1024 * 1024)
+    {
+        showMessages({"Could not read the case or it exceeds 5 MiB."});
+        return;
+    }
+    const auto payload = QJsonDocument::fromJson(file.readAll()).object();
+    const int version = payload["version"].toInt();
+    if (payload["schema"].toString() != "coreflood-studio" || version < 1 || version > 3 || !payload["state"].isObject())
+    {
+        showMessages({"Unsupported Coreflood case schema or version."});
+        return;
+    }
+    auto imported = payload["state"].toObject();
+    const auto initial = defaults(m_schema);
+    for (const auto& key : {"variables", "crossMode", "summaryProfiles", "summaryConnections"})
+        if (!imported.contains(key)) imported.insert(key, initial.value(key));
+    const auto checked = Input::render(m_schema, imported);
+    if (!checked.errors.isEmpty())
+    {
+        showMessages(checked.errors + checked.diagnostics);
+        return;
+    }
+    setValues(imported);
+    showMessages(QStringList{"Loaded " + path} + checked.diagnostics);
+}
+
+void Workspace::resetCorefloodLabPreset()
+{
+    if (m_dryProcess) return;
+    if (QMessageBox::question(this, "Load LAB preset", "Replace the current form with the literal LAB source preset?",
+                              QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) return;
+    const auto preset = corefloodPreset(true);
+    if (preset.isEmpty()) showMessages({"Could not initialize the LAB preset."});
+    else setValues(preset);
+}
+
 }

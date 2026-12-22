@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "InputDeck.h"
+#include "CorefloodDeck.h"
 #include "InputWorkspace.h"
 
 #include <QApplication>
@@ -107,6 +108,84 @@ int main(int argc, char** argv)
             passed |= output->toPlainText().contains("Flow dry run passed.");
         ok &= check(passed, "Native Flow dry run from Input UI failed");
     }
+
+    const auto coreSchema = Input::manifest(Input::ModelTemplate::Coreflood);
+    const auto coreValues = Input::defaults(coreSchema);
+    const auto core = Input::render(coreSchema, coreValues);
+    ok &= check(core.errors.isEmpty(), "Default Coreflood model rejected");
+    if (!core.errors.isEmpty()) std::cerr << core.errors.join('\n').toStdString() << '\n';
+    ok &= check(core.text.contains("\nLAB\n") && core.text.contains("10 5 5 /") &&
+                core.text.contains("216*0.0083333333333333") && core.diagnostics.join(' ').contains("250 active"),
+                "Default Coreflood model is incomplete");
+
+    auto circular = coreValues;
+    circular.insert("orientation", "vertical");
+    circular.insert("crossMode", "actnum");
+    circular.insert("nx", 11);
+    circular.insert("ny", 11);
+    circular.insert("nz", 10);
+    const auto vertical = Input::render(coreSchema, circular);
+    ok &= check(vertical.errors.isEmpty() && vertical.diagnostics.join(' ').contains("970 active") &&
+                vertical.text.contains("\nACTNUM\n"), "Circular Coreflood geometry failed");
+
+    auto rate = coreValues;
+    rate.insert("mode", "RESV");
+    rate.insert("fluid", "GAS");
+    rate.insert("rateBasis", "reservoir");
+    rate.insert("variables", "p = 0.19");
+    rate.insert("poro", "p");
+    const auto resv = Input::render(coreSchema, rate);
+    ok &= check(resv.errors.isEmpty() && resv.text.contains("'GAS' 'OPEN' 'RESV'"), "Coreflood rate controls failed");
+
+    auto invalid = coreValues;
+    invalid.insert("length", 0);
+    invalid.insert("sw", 0.8);
+    invalid.insert("sg", 0.8);
+    ok &= check(!Input::render(coreSchema, invalid).errors.isEmpty(), "Invalid Coreflood geometry accepted");
+    invalid.insert("length", 6.59);
+    ok &= check(!Input::render(coreSchema, invalid).errors.isEmpty(), "Invalid Coreflood saturation accepted");
+
+    const auto labPreset = Input::corefloodPreset(true);
+    ok &= check(!labPreset.isEmpty() && Input::render(coreSchema, labPreset).errors.isEmpty(), "Literal LAB preset failed");
+
+    bool coreValidated = false;
+    Input::Workspace coreWidget([&coreValidated](const QString& path)
+    {
+        coreValidated = QFile::exists(path);
+        return QString();
+    }, [](const QString&, const QString&) { return QString(); }, [argc, argv]
+    {
+        return argc > 2 ? QString::fromLocal8Bit(argv[2]) : QString();
+    }, nullptr, Input::ModelTemplate::Coreflood);
+    for (auto* button : coreWidget.findChildren<QPushButton*>())
+        if (button->text() == "Validate / Preview") button->click();
+    bool exactPreview = false;
+    for (const auto* output : coreWidget.findChildren<QPlainTextEdit*>())
+        if (output->accessibleName() == "Deck preview") exactPreview = output->toPlainText() == core.text.trimmed() + "\n";
+    // QTextDocument may preserve the terminal newline differently from QString.
+    if (!exactPreview)
+        for (const auto* output : coreWidget.findChildren<QPlainTextEdit*>())
+            if (output->accessibleName() == "Deck preview") exactPreview = output->toPlainText().trimmed() == core.text.trimmed();
+    ok &= check(coreValidated && exactPreview, "Coreflood UI preview differs from the compiler");
+
+    if (argc > 2)
+    {
+        for (auto* button : coreWidget.findChildren<QPushButton*>())
+            if (button->text() == "Flow dry run") button->click();
+        QElapsedTimer timer;
+        timer.start();
+        bool passed = false;
+        while (timer.elapsed() < 30000 && !passed)
+        {
+            app.processEvents();
+            for (const auto* output : coreWidget.findChildren<QPlainTextEdit*>())
+                passed |= output->toPlainText().contains("Flow dry run passed.");
+            QThread::msleep(20);
+        }
+        ok &= check(passed, "Native Flow dry run from Coreflood UI failed");
+    }
+    if (argc > 3 && core.errors.isEmpty())
+        ok &= check(Input::writeDeck(core, QString::fromLocal8Bit(argv[3])).isEmpty(), "Could not export Coreflood");
 
     if (argc > 1 && base.errors.isEmpty())
         ok &= check(Input::writeDeck(base, QString::fromLocal8Bit(argv[1])).isEmpty(), "Could not export SPE1");

@@ -1,0 +1,14 @@
+diff --git a/ApplicationLibCode/CMakeLists.txt b/ApplicationLibCode/CMakeLists.txt
+--- a/ApplicationLibCode/CMakeLists.txt
++++ b/ApplicationLibCode/CMakeLists.txt
+@@ -285,6 +285,10 @@
+ list(APPEND ALL_SOURCE_FILES ${CPP_SOURCES} ${QRC_FILES})
+ 
+ add_library(${PROJECT_NAME} OBJECT ${ALL_SOURCE_FILES})
++find_package(Qt6 REQUIRED COMPONENTS Qml)
++add_library(opm_input_coreflood STATIC "${OPM_INPUT_DIR}/CorefloodDeck.cpp")
++target_link_libraries(opm_input_coreflood PRIVATE Qt6::Core Qt6::Qml)
++target_link_libraries(${PROJECT_NAME} PUBLIC opm_input_coreflood)
+ 
+ # NOTE: Scope ENABLE_GRPC/USE_ODB_API to the few files that use them, to avoid a
+ # full rebuild of this target on toggle. RiaPreferences.cpp and
